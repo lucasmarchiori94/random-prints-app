@@ -1290,7 +1290,7 @@ $("#dlPdf").addEventListener("click",function(){ withBusy(this, async()=>{
   let page=0;
   for(const canvas of pages){
   const pw=210, ph=297, pxPerMm=canvas.width/pw, pageH=Math.floor(ph*pxPerMm);
-  for(let y=0; y<canvas.height; y+=pageH, page++){
+  for(let y=0; canvas.height-y>pageH*0.02; y+=pageH, page++){
     const h=Math.min(pageH, canvas.height-y);
     const slice=document.createElement("canvas"); slice.width=canvas.width; slice.height=h;
     slice.getContext("2d").drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
@@ -1499,7 +1499,7 @@ async function canvasesFrom(htmlPages){
 function pdfFrom(canvases){
   const { jsPDF } = window.jspdf; const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"}); let page=0;
   for(const canvas of canvases){ const pw=210, ph=297, pxPerMm=canvas.width/pw, pageH=Math.floor(ph*pxPerMm);
-    for(let y=0; y<canvas.height; y+=pageH, page++){ const h=Math.min(pageH, canvas.height-y);
+    for(let y=0; canvas.height-y>pageH*0.02; y+=pageH, page++){ const h=Math.min(pageH, canvas.height-y);
       const slice=document.createElement("canvas"); slice.width=canvas.width; slice.height=h;
       slice.getContext("2d").drawImage(canvas,0,y,canvas.width,h,0,0,canvas.width,h);
       if(page) pdf.addPage(); pdf.addImage(slice.toDataURL("image/jpeg",0.9),"JPEG",0,0,pw,h/pxPerMm); } }
