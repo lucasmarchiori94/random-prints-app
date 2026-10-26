@@ -1,0 +1,14 @@
+{
+  "appId": "br.com.randomprints.financas",
+  "appName": "Minhas Finanças",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1B3654"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notify",
+      "iconColor": "#2B5D93"
+    }
+  }
+}

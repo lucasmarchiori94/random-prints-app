@@ -1,0 +1,103 @@
+package br.com.randomprints.financas;
+
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+
+import androidx.core.content.FileProvider;
+
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+
+/** Funções nativas do app Minhas Finanças: salvar e compartilhar o backup. */
+@CapacitorPlugin(name = "FinNative")
+public class FinNativePlugin extends Plugin {
+
+    private static final String FOLDER = "Minhas Financas";
+
+    private File writeCache(String b64, String name) throws IOException {
+        File dir = new File(getContext().getCacheDir(), "share");
+        if (!dir.exists() && !dir.mkdirs()) throw new IOException("cache");
+        File f = new File(dir, name);
+        try (FileOutputStream o = new FileOutputStream(f)) {
+            o.write(Base64.decode(b64, Base64.DEFAULT));
+        }
+        return f;
+    }
+
+    private Uri uriFor(File f) {
+        return FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+    }
+
+    /** Salva em Downloads/Random Prints. */
+    @PluginMethod
+    public void saveFile(PluginCall call) {
+        String b64 = call.getString("data");
+        String name = call.getString("filename", "arquivo");
+        String mime = call.getString("mime", "application/octet-stream");
+        if (b64 == null) { call.reject("Sem dados"); return; }
+        try {
+            byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + FOLDER);
+                Uri u = getContext().getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new IOException("Não foi possível criar o arquivo");
+                try (OutputStream o = getContext().getContentResolver().openOutputStream(u)) {
+                    if (o == null) throw new IOException("Sem acesso ao arquivo");
+                    o.write(bytes);
+                }
+            } else {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), FOLDER);
+                if (!dir.exists()) dir.mkdirs();
+                try (FileOutputStream o = new FileOutputStream(new File(dir, name))) { o.write(bytes); }
+            }
+            JSObject r = new JSObject();
+            r.put("path", "Downloads/" + FOLDER + "/" + name);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("Falha ao salvar: " + e.getMessage());
+        }
+    }
+
+    /** Abre o menu de compartilhar do Android com um arquivo. */
+    @PluginMethod
+    public void shareFile(PluginCall call) {
+        String b64 = call.getString("data");
+        String name = call.getString("filename", "arquivo");
+        String mime = call.getString("mime", "application/octet-stream");
+        String text = call.getString("text", "");
+        try {
+            Uri u = uriFor(writeCache(b64, name));
+            Intent i = new Intent(Intent.ACTION_SEND);
+            i.setType(mime);
+            i.putExtra(Intent.EXTRA_STREAM, u);
+            if (!text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getActivity().startActivity(Intent.createChooser(i, "Compartilhar"));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("Falha ao compartilhar: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void exitApp(PluginCall call) {
+        call.resolve();
+        getActivity().runOnUiThread(() -> getActivity().moveTaskToBack(true));
+    }
+}

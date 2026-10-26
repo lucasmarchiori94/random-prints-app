@@ -1,0 +1,16 @@
+{
+  "name": "minhas-financas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App de controle financeiro pessoal: gastos do dia a dia, contas fixas com lembrete e investimentos.",
+  "dependencies": {
+    "@capacitor/android": "6.1.2",
+    "@capacitor/core": "6.1.2",
+    "@capacitor/local-notifications": "^6.1.0",
+    "@fontsource/plus-jakarta-sans": "^5.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "6.1.2"
+  }
+}
