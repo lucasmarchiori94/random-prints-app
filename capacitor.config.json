@@ -1,0 +1,8 @@
+{
+  "appId": "br.com.randomprints.gestao",
+  "appName": "Random Prints",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ffffff"
+  }
+}
