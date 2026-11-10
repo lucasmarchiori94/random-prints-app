@@ -93,6 +93,7 @@ main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 
 /* resumo */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi-link{cursor:pointer}.kpi-link:hover{border-color:var(--accent)}.kpi-link:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 11px;box-shadow:var(--shadow);min-width:0}
 .kpi small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi strong{display:block;font-family:var(--display);font-size:20px;font-weight:800;margin-top:5px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -763,7 +764,7 @@ function renderKpis(k, all){
     const open=all.filter(r=>r.status==="rascunho"||r.status==="enviado"||r.status==="aguardando");
     const apM=all.filter(r=>r.status==="aprovado"&&String(r.date||"").startsWith(month));
     const ap=all.filter(r=>r.status==="aprovado").length, rc=all.filter(r=>r.status==="recusado").length;
-    html=`<div class="kpi"><small>Em aberto</small><strong>${brl0(sum(open))}</strong><span>${open.length} ${open.length===1?"orçamento":"orçamentos"}</span></div>
+    html=`<div class="kpi kpi-link" role="button" tabindex="0" data-kf="open" title="Ver orçamentos em aberto"><small>Em aberto</small><strong>${brl0(sum(open))}</strong><span>${open.length} ${open.length===1?"orçamento":"orçamentos"}</span></div>
       <div class="kpi"><small>Aprovados</small><strong>${brl0(sum(apM))}</strong><span>neste mês · ${apM.length}</span></div>
       <div class="kpi"><small>Aprovação</small><strong>${ap+rc?Math.round(ap/(ap+rc)*100)+"%":"—"}</strong><span>${ap+rc?`${ap} de ${ap+rc}`:"sem decisões"}</span></div>`;
   } else {
@@ -786,10 +787,12 @@ function renderList(){
   const all=[...data[k].values()].sort((a,b)=> (parseInt(b.number)||0)-(parseInt(a.number)||0) || (b.createdAt||0)-(a.createdAt||0));
   const counts={}; all.forEach(r=> counts[r.status]=(counts[r.status]||0)+1);
   renderKpis(k, all);
+  const OPEN_ST=["rascunho","enviado","aguardando"], nOpen=all.filter(r=>OPEN_ST.includes(r.status)).length;
   $("#filters").innerHTML = `<button type="button" class="chip" data-f="all" aria-pressed="${ui.filter==="all"}">Todos <span class="n">${all.length}</span></button>` +
+    (k==="quote" ? `<button type="button" class="chip st s-blue" data-f="open" aria-pressed="${ui.filter==="open"}">Em aberto <span class="n">${nOpen}</span></button>` : "") +
     Object.entries(defs).map(([s,d])=>`<button type="button" class="chip st s-${d.c}" data-f="${s}" aria-pressed="${ui.filter===s}">${d.l} <span class="n">${counts[s]||0}</span></button>`).join("");
   const q=ui.search.trim().toLowerCase();
-  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter) && (!q || [r.clientName,r.clientEvent,pad(r.number)].join(" ").toLowerCase().includes(q)));
+  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(ui.filter==="open"&&OPEN_ST.includes(r.status))) && (!q || [r.clientName,r.clientEvent,pad(r.number)].join(" ").toLowerCase().includes(q)));
   const box=$("#list");
   if(!all.length){
     box.innerHTML = k==="quote"
@@ -811,6 +814,8 @@ function renderList(){
     </button>`;}).join("");
 }
 $("#filters").addEventListener("click",e=>{ const b=e.target.closest("[data-f]"); if(!b) return; ui.filter=b.dataset.f; renderList(); });
+function kpiFilter(e){ const t=e.target.closest("[data-kf]"); if(!t) return; if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ") return; e.preventDefault(); ui.filter=t.dataset.kf; renderList(); $("#list").scrollIntoView({behavior:"smooth",block:"start"}); }
+$("#kpis").addEventListener("click",kpiFilter); $("#kpis").addEventListener("keydown",kpiFilter);
 $("#search").addEventListener("input",e=>{ ui.search=e.target.value; renderList(); });
 $("#list").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b) openRecord(ui.tab, b.dataset.open); });
 $("#newQuote").addEventListener("click",()=>{
