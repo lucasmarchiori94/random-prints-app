@@ -93,7 +93,7 @@ main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 
 /* resumo */
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.kpi-link{cursor:pointer}.kpi-link:hover{border-color:var(--accent)}.kpi-link:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.kpi-link{cursor:pointer}.kpi .kpi-sub{cursor:pointer;text-decoration:underline;text-underline-offset:2px}.chip.chip-x{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.kpi-link:hover{border-color:var(--accent)}.kpi-link:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 11px;box-shadow:var(--shadow);min-width:0}
 .kpi small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi strong{display:block;font-family:var(--display);font-size:20px;font-weight:800;margin-top:5px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -765,8 +765,8 @@ function renderKpis(k, all){
     const apM=all.filter(r=>r.status==="aprovado"&&String(r.date||"").startsWith(month));
     const ap=all.filter(r=>r.status==="aprovado").length, rc=all.filter(r=>r.status==="recusado").length;
     html=`<div class="kpi kpi-link" role="button" tabindex="0" data-kf="open" title="Ver orçamentos em aberto"><small>Em aberto</small><strong>${brl0(sum(open))}</strong><span>${open.length} ${open.length===1?"orçamento":"orçamentos"}</span></div>
-      <div class="kpi"><small>Aprovados</small><strong>${brl0(sum(apM))}</strong><span>neste mês · ${apM.length}</span></div>
-      <div class="kpi"><small>Aprovação</small><strong>${ap+rc?Math.round(ap/(ap+rc)*100)+"%":"—"}</strong><span>${ap+rc?`${ap} de ${ap+rc}`:"sem decisões"}</span></div>`;
+      <div class="kpi kpi-link" role="button" tabindex="0" data-kf="apmes" title="Ver aprovados neste mês"><small>Aprovados</small><strong>${brl0(sum(apM))}</strong><span>neste mês · ${apM.length}</span></div>
+      <div class="kpi kpi-link" role="button" tabindex="0" data-kf="decided" title="Ver aprovados e recusados"><small>Aprovação</small><strong>${ap+rc?Math.round(ap/(ap+rc)*100)+"%":"—"}</strong><span>${ap+rc?`${ap} de ${ap+rc}`:"sem decisões"}</span></div>`;
   } else {
     const active=all.filter(r=>r.status!=="entregue"&&r.status!=="apagar"&&r.status!=="cancelado");
     const due=all.filter(r=>r.status==="apagar");
@@ -774,10 +774,10 @@ function renderKpis(k, all){
     const ready=active.filter(r=>r.status==="pronto");
     const soon=active.filter(r=>r.deliveryDate&&r.deliveryDate>=t&&r.deliveryDate<=in7);
     const late=active.filter(r=>r.deliveryDate&&r.deliveryDate<t);
-    html=`<div class="kpi"><small>Em produção</small><strong>${prod.length}</strong><span>${brl0(sum(prod))}</span></div>
-      <div class="kpi"><small>Prontos</small><strong>${ready.length}</strong><span>para entregar</span></div>
-      <div class="kpi${late.length?" warn":""}"><small>Entregar 7 dias</small><strong>${soon.length}</strong><span>${late.length?`${late.length} atrasado${late.length>1?"s":""}`:"sem atrasos"}</span></div>
-      <div class="kpi${due.length?" warn":""}"><small>A receber</small><strong>${brl0(due.reduce((s,r)=>{const c=calc(r);return s+c.total-c.dep;},0))}</strong><span>${due.length?`${due.length} entregue${due.length>1?"s":""} sem pagar`:"tudo pago"}</span></div>`;
+    html=`<div class="kpi kpi-link" role="button" tabindex="0" data-kf="producao" title="Ver pedidos em produção"><small>Em produção</small><strong>${prod.length}</strong><span>${brl0(sum(prod))}</span></div>
+      <div class="kpi kpi-link" role="button" tabindex="0" data-kf="pronto" title="Ver pedidos prontos"><small>Prontos</small><strong>${ready.length}</strong><span>para entregar</span></div>
+      <div class="kpi kpi-link${late.length?" warn":""}" role="button" tabindex="0" data-kf="soon" title="Ver entregas dos próximos 7 dias"><small>Entregar 7 dias</small><strong>${soon.length}</strong>${late.length?`<span class="kpi-sub" role="button" tabindex="0" data-kf="late" title="Ver pedidos atrasados">${late.length} atrasado${late.length>1?"s":""} ›</span>`:`<span>sem atrasos</span>`}</div>
+      <div class="kpi kpi-link${due.length?" warn":""}" role="button" tabindex="0" data-kf="apagar" title="Ver entregues sem pagamento"><small>A receber</small><strong>${brl0(due.reduce((s,r)=>{const c=calc(r);return s+c.total-c.dep;},0))}</strong><span>${due.length?`${due.length} entregue${due.length>1?"s":""} sem pagar`:"tudo pago"}</span></div>`;
   }
   $("#kpis").classList.toggle("kpis4", k==="order");
   $("#kpis").innerHTML=html;
@@ -788,11 +788,22 @@ function renderList(){
   const counts={}; all.forEach(r=> counts[r.status]=(counts[r.status]||0)+1);
   renderKpis(k, all);
   const OPEN_ST=["rascunho","enviado","aguardando"], nOpen=all.filter(r=>OPEN_ST.includes(r.status)).length;
-  $("#filters").innerHTML = `<button type="button" class="chip" data-f="all" aria-pressed="${ui.filter==="all"}">Todos <span class="n">${all.length}</span></button>` +
+  const t=today(), in7=addDays(t,7), month=t.slice(0,7), notDone=r=>!["entregue","apagar","cancelado"].includes(r.status);
+  const SPECIAL={
+    open:{l:"Em aberto", f:r=>OPEN_ST.includes(r.status)},
+    apmes:{l:"Aprovados neste mês", f:r=>r.status==="aprovado"&&String(r.date||"").startsWith(month)},
+    decided:{l:"Aprovados e recusados", f:r=>r.status==="aprovado"||r.status==="recusado"},
+    late:{l:"Atrasados", f:r=>notDone(r)&&r.deliveryDate&&r.deliveryDate<t, byDelivery:true},
+    soon:{l:"Entrega em 7 dias", f:r=>notDone(r)&&r.deliveryDate&&r.deliveryDate>=t&&r.deliveryDate<=in7, byDelivery:true}
+  };
+  const sp = ui.filter!=="open" ? SPECIAL[ui.filter] : null;
+  $("#filters").innerHTML = (sp ? `<button type="button" class="chip chip-x" data-f="all" aria-pressed="true" aria-label="Limpar filtro ${sp.l}">${sp.l} <span class="n">${all.filter(sp.f).length}</span> ✕</button>` : "") +
+    `<button type="button" class="chip" data-f="all" aria-pressed="${ui.filter==="all"}">Todos <span class="n">${all.length}</span></button>` +
     (k==="quote" ? `<button type="button" class="chip st s-blue" data-f="open" aria-pressed="${ui.filter==="open"}">Em aberto <span class="n">${nOpen}</span></button>` : "") +
     Object.entries(defs).map(([s,d])=>`<button type="button" class="chip st s-${d.c}" data-f="${s}" aria-pressed="${ui.filter===s}">${d.l} <span class="n">${counts[s]||0}</span></button>`).join("");
   const q=ui.search.trim().toLowerCase();
-  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(ui.filter==="open"&&OPEN_ST.includes(r.status))) && (!q || [r.clientName,r.clientEvent,pad(r.number)].join(" ").toLowerCase().includes(q)));
+  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(SPECIAL[ui.filter]&&SPECIAL[ui.filter].f(r))) && (!q || [r.clientName,r.clientEvent,pad(r.number)].join(" ").toLowerCase().includes(q)));
+  if(SPECIAL[ui.filter]&&SPECIAL[ui.filter].byDelivery) rows.sort((a,b)=> a.deliveryDate<b.deliveryDate?-1:a.deliveryDate>b.deliveryDate?1:0);
   const box=$("#list");
   if(!all.length){
     box.innerHTML = k==="quote"
