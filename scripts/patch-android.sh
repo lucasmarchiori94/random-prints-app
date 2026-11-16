@@ -15,6 +15,11 @@ if ! grep -q WRITE_EXTERNAL_STORAGE "$MAN"; then
   sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />#' "$MAN"
 fi
 
+# Permite ao app enxergar o WhatsApp e o WhatsApp Business (Android 11+)
+if ! grep -q "com.whatsapp.w4b" "$MAN"; then
+  sed -i 's#</manifest>#    <queries>\n        <package android:name="com.whatsapp" />\n        <package android:name="com.whatsapp.w4b" />\n    </queries>\n</manifest>#' "$MAN"
+fi
+
 # Cores da barra de status (verde da marca)
 COLORS=android/app/src/main/res/values/colors.xml
 if [ -f "$COLORS" ]; then

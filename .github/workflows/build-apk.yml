@@ -37,7 +37,7 @@ jobs:
 
       - name: Ícone e tela de abertura
         continue-on-error: true
-        run: npx @capacitor/assets generate --android --iconBackgroundColor "#ffffff" --iconBackgroundColorDark "#ffffff" --splashBackgroundColor "#ffffff" --splashBackgroundColorDark "#ffffff"
+        run: npx @capacitor/assets generate --android --iconBackgroundColor "#24433F" --iconBackgroundColorDark "#24433F" --splashBackgroundColor "#ffffff" --splashBackgroundColorDark "#ffffff"
 
       - name: Ajustar projeto Android
         run: bash scripts/patch-android.sh

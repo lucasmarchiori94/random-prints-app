@@ -3,6 +3,7 @@ package br.com.randomprints.gestao;
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -96,16 +97,34 @@ public class RPNativePlugin extends Plugin {
         }
     }
 
-    /** Envia a imagem + texto direto para a conversa do número no WhatsApp. */
+    private boolean installed(String pkg) {
+        try { getContext().getPackageManager().getPackageInfo(pkg, 0); return true; }
+        catch (PackageManager.NameNotFoundException e) { return false; }
+    }
+
+    /** Quais WhatsApp estão instalados. */
+    @PluginMethod
+    public void listWhatsApp(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("business", installed("com.whatsapp.w4b"));
+        r.put("normal", installed("com.whatsapp"));
+        call.resolve(r);
+    }
+
+    /** Envia a imagem + texto direto para a conversa do número no WhatsApp escolhido. */
     @PluginMethod
     public void shareWhatsApp(PluginCall call) {
         String b64 = call.getString("data");
         String name = call.getString("filename", "orcamento.png");
         String text = call.getString("text", "");
         String phone = call.getString("phone", "");
+        String app = call.getString("app", "auto");
         try {
             Uri u = uriFor(writeCache(b64, name));
-            String[] pkgs = {"com.whatsapp", "com.whatsapp.w4b"};
+            String[] pkgs;
+            if ("chooser".equals(app)) pkgs = new String[]{};
+            else if ("com.whatsapp".equals(app)) pkgs = new String[]{"com.whatsapp", "com.whatsapp.w4b"};
+            else pkgs = new String[]{"com.whatsapp.w4b", "com.whatsapp"};
             for (String pkg : pkgs) {
                 Intent i = new Intent(Intent.ACTION_SEND);
                 i.setType("image/png");
@@ -114,6 +133,7 @@ public class RPNativePlugin extends Plugin {
                 if (phone != null && !phone.isEmpty()) i.putExtra("jid", phone + "@s.whatsapp.net");
                 i.setPackage(pkg);
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                if (!installed(pkg)) continue;
                 try {
                     getActivity().startActivity(i);
                     JSObject r = new JSObject();
