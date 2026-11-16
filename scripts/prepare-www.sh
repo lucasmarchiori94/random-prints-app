@@ -7,4 +7,7 @@ cp node_modules/jspdf/dist/jspdf.umd.min.js www/vendor/
 for w in 400 500 600 700 800; do
   cp "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-${w}-normal.woff2" www/vendor/fonts/ || echo "fonte ${w} não encontrada"
 done
+for f in "pixelify-sans/files/pixelify-sans-latin-400-normal.woff2" "pixelify-sans/files/pixelify-sans-latin-600-normal.woff2" "pixelify-sans/files/pixelify-sans-latin-700-normal.woff2" "press-start-2p/files/press-start-2p-latin-400-normal.woff2"; do
+  cp "node_modules/@fontsource/$f" www/vendor/fonts/ || echo "fonte $f não encontrada"
+done
 ls -la www/vendor www/vendor/fonts

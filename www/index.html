@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#24433F"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <title>Orçamentos Personalizados</title>
-<style>@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}</style>
+<style>@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/pixelify-sans-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/pixelify-sans-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/pixelify-sans-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Press Start 2P";font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/press-start-2p-latin-400-normal.woff2) format("woff2")}</style>
 <style>
 /* Layout: app de celular — faixa da marca no topo (logo + título), conteúdo em cartões, resumo em números, navegação inferior com ícones e botão flutuante */
 :root{
@@ -47,6 +47,9 @@
 :root[data-palette="laranja"]{--accent:#E2560B; --accent-ink:#FFFFFF; --accent-soft:#FDEADC; --accent2:#1A1A1A; --band:#111111; --band-muted:#BDBDBD; --bg:#F5F5F5; --surface:#FFFFFF; --ink:#141414; --muted:#5E5E5E; --line:#E3E3E3; --field:#FAFAFA}
 @media (prefers-color-scheme: dark){:root[data-palette="laranja"]:not([data-theme="light"]):not([data-mode="light"]){--accent:#FF7A2E; --accent-ink:#1A0800; --accent-soft:#33200F; --accent2:#F2F2F2; --band:#000000; --band-muted:#9A9A9A; --bg:#0A0A0A; --surface:#161616; --ink:#F2F2F2; --muted:#A3A3A3; --line:#2A2A2A; --field:#111111}}
 :root[data-palette="laranja"][data-theme="dark"]:not([data-mode="light"]),:root[data-palette="laranja"][data-mode="dark"]{--accent:#FF7A2E; --accent-ink:#1A0800; --accent-soft:#33200F; --accent2:#F2F2F2; --band:#000000; --band-muted:#9A9A9A; --bg:#0A0A0A; --surface:#161616; --ink:#F2F2F2; --muted:#A3A3A3; --line:#2A2A2A; --field:#111111}
+:root[data-palette="pixel"]{--accent:#FF004D; --accent-ink:#FFFFFF; --accent-soft:#FFCCAA; --accent2:#29ADFF; --band:#1D2B53; --band-muted:#C2C3C7; --band-tint:rgba(255,241,232,.16); --bg:#FFF1E8; --surface:#FFFFFF; --ink:#1D2B53; --muted:#5F574F; --line:#1D2B53; --field:#FFF7F1; --st-green:#008751; --st-blue:#1F6FD1; --st-red:#E0003F; --st-amber:#B36A00; --st-violet:#7E2553; --st-orange:#D45A00; --st-gray:#5F574F; --shadow:4px 4px 0 #1D2B53; --display:"Press Start 2P", ui-monospace, monospace; --body:"Pixelify Sans", ui-monospace, monospace; --r:0px}
+@media (prefers-color-scheme: dark){:root[data-palette="pixel"]:not([data-theme="light"]):not([data-mode="light"]){--accent:#FF77A8; --accent-ink:#000000; --accent-soft:#7E2553; --accent2:#29ADFF; --band:#000000; --band-muted:#C2C3C7; --band-tint:rgba(255,241,232,.12); --bg:#0B0F24; --surface:#1D2B53; --ink:#FFF1E8; --muted:#C2C3C7; --line:#FFF1E8; --field:#111a3d; --st-green:#00E436; --st-blue:#29ADFF; --st-red:#FF4D6D; --st-amber:#FFEC27; --st-violet:#FF77A8; --st-orange:#FFA300; --st-gray:#C2C3C7; --shadow:4px 4px 0 #000000;}}
+:root[data-palette="pixel"][data-theme="dark"]:not([data-mode="light"]),:root[data-palette="pixel"][data-mode="dark"]{--accent:#FF77A8; --accent-ink:#000000; --accent-soft:#7E2553; --accent2:#29ADFF; --band:#000000; --band-muted:#C2C3C7; --band-tint:rgba(255,241,232,.12); --bg:#0B0F24; --surface:#1D2B53; --ink:#FFF1E8; --muted:#C2C3C7; --line:#FFF1E8; --field:#111a3d; --st-green:#00E436; --st-blue:#29ADFF; --st-red:#FF4D6D; --st-amber:#FFEC27; --st-violet:#FF77A8; --st-orange:#FFA300; --st-gray:#C2C3C7; --shadow:4px 4px 0 #000000;}
 :root[data-mode="light"]{color-scheme:light}
 
 [hidden]{display:none!important}
@@ -234,7 +237,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 
 /* ---------- Documento (papel) ---------- */
 #exportDoc{position:fixed;left:-12000px;top:0;width:794px;display:flex;flex-direction:column;gap:0}
-.doc{width:794px;min-height:1123px;background:var(--paper);color:var(--paper-ink);font-family:var(--body);font-size:13.5px;line-height:1.45;padding:48px 52px 40px;display:flex;flex-direction:column}
+.doc{--display:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--body:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;width:794px;min-height:1123px;background:var(--paper);color:var(--paper-ink);font-family:var(--body);font-size:13.5px;line-height:1.45;padding:48px 52px 40px;display:flex;flex-direction:column}
 .doc .head{display:flex;justify-content:space-between;gap:24px;align-items:center}
 .doc .logo{width:200px;height:auto;max-height:130px;object-fit:contain;object-position:left center}
 .doc .logo-ph{font-family:var(--display);font-weight:800;font-size:24px;color:var(--brand)}
@@ -432,6 +435,41 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
 .tier input{padding:8px 8px}
 .mcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--field);display:flex;flex-direction:column;gap:10px}
 .mcard input,.mcard select{background:var(--surface)}
+/* ===== tema Pixel art: muda o app inteiro (o documento do cliente continua igual) ===== */
+[data-palette="pixel"] body{font-size:16px;letter-spacing:.01em;background-color:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16px 16px;background-attachment:fixed}
+[data-palette="pixel"] body{background-image:linear-gradient(color-mix(in srgb,var(--line) 7%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in srgb,var(--line) 7%,transparent) 2px,transparent 2px)}
+[data-palette="pixel"] *:not(.doc):not(.doc *){border-radius:0!important}
+[data-palette="pixel"] .top{border-bottom:4px solid var(--accent)}
+[data-palette="pixel"] .top h1{font-size:15px;line-height:1.5;letter-spacing:0}
+[data-palette="pixel"] .ttl small{font-family:var(--display);font-size:8px;letter-spacing:.04em}
+[data-palette="pixel"] .logo-chip,[data-palette="pixel"] .back,[data-palette="pixel"] .modebtn{box-shadow:3px 3px 0 var(--accent);border:2px solid #FFF1E8}
+[data-palette="pixel"] .logo-chip img,[data-palette="pixel"] .brandmark{image-rendering:pixelated}
+[data-palette="pixel"] section.card,[data-palette="pixel"] .kpi,[data-palette="pixel"] .row,[data-palette="pixel"] .empty,[data-palette="pixel"] .alert,[data-palette="pixel"] .search input{border:3px solid var(--line);box-shadow:var(--shadow)}
+[data-palette="pixel"] .row::before,[data-palette="pixel"] .status-card::before{width:8px}
+[data-palette="pixel"] .card-h h2{font-size:11px;line-height:1.6;letter-spacing:0}
+[data-palette="pixel"] .h-ico{border:2px solid var(--line);background:var(--accent-soft)}
+[data-palette="pixel"] .kpi small,[data-palette="pixel"] .pl small,[data-palette="pixel"] .sublbl,[data-palette="pixel"] .bar .tot small,[data-palette="pixel"] .doc-none{font-family:var(--display);font-size:8px;letter-spacing:.02em;line-height:1.6}
+[data-palette="pixel"] .kpi strong,[data-palette="pixel"] .bar .tot strong,[data-palette="pixel"] .totals .grand,[data-palette="pixel"] .pl strong{font-family:var(--display);font-size:13px;letter-spacing:0;line-height:1.6}
+[data-palette="pixel"] label.f span{font-family:var(--display);font-size:8px;line-height:1.6;letter-spacing:.02em}
+[data-palette="pixel"] input,[data-palette="pixel"] select,[data-palette="pixel"] textarea{border:2px solid var(--line);font-size:16px}
+[data-palette="pixel"] input:focus,[data-palette="pixel"] select:focus,[data-palette="pixel"] textarea:focus{box-shadow:3px 3px 0 var(--accent);border-color:var(--line)}
+[data-palette="pixel"] .btn,[data-palette="pixel"] .chip,[data-palette="pixel"] .seg-b,[data-palette="pixel"] .sw,[data-palette="pixel"] .fab{border:2px solid var(--line);box-shadow:3px 3px 0 var(--line);font-family:var(--display);font-size:9px;letter-spacing:0;line-height:1.5}
+[data-palette="pixel"] .btn:active,[data-palette="pixel"] .chip:active,[data-palette="pixel"] .fab:active{transform:translate(3px,3px);box-shadow:none}
+[data-palette="pixel"] .fab{font-size:10px;padding:16px 16px;box-shadow:4px 4px 0 var(--line)}
+[data-palette="pixel"] .pill{font-family:var(--display);font-size:7px;letter-spacing:0;padding:4px 6px;border:2px solid currentColor}
+[data-palette="pixel"] .pill::before{border-radius:0}
+[data-palette="pixel"] .tab{font-family:var(--display);font-size:7px;letter-spacing:0}
+[data-palette="pixel"] .tab[aria-selected="true"] .ico{background:var(--accent);color:var(--accent-ink);border:2px solid var(--line)}
+[data-palette="pixel"] .tab .ct{border:2px solid var(--line)}
+[data-palette="pixel"] .nav,[data-palette="pixel"] .bar{border-top:4px solid var(--line)}
+[data-palette="pixel"] .row .cl{font-size:17px}
+[data-palette="pixel"] .row .no{font-family:var(--display);font-size:8px}
+[data-palette="pixel"] .row .av{border:2px solid var(--line);font-family:var(--display);font-size:10px}
+[data-palette="pixel"] .item,[data-palette="pixel"] .pcard,[data-palette="pixel"] .mcard,[data-palette="pixel"] .mock,[data-palette="pixel"] details.pcalc,[data-palette="pixel"] .totals,[data-palette="pixel"] .pl div{border:2px solid var(--line)}
+[data-palette="pixel"] .preview-box{border:3px solid var(--line);box-shadow:var(--shadow)}
+[data-palette="pixel"] .toast{font-family:var(--display);font-size:9px;line-height:1.6;border:3px solid var(--accent);box-shadow:4px 4px 0 var(--accent)}
+[data-palette="pixel"] svg{shape-rendering:crispEdges}
+[data-palette="pixel"] .tab .ico svg,[data-palette="pixel"] .h-ico svg{stroke-width:2.4}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -515,10 +553,21 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Centro de custos</h2><span class="private">Só você vê</span></div>
       <p style="margin:0;color:var(--muted);font-size:14px">Os custos fixos entram no lucro líquido dos relatórios, na tela, no PDF e na planilha, proporcionais ao período escolhido. O custo de cada produto fica em Produtos e técnicas.</p>
+      <label class="f"><span>Insumos por peça produzida (R$)</span><input id="ccPerPiece" type="number" min="0" step="0.01" inputmode="decimal" placeholder="3,00"></label>
+      <small style="color:var(--muted);margin-top:-6px">Tags, panfletos, fita térmica, desgaste de ferramentas. Entra no custo de cada peça de todos os pedidos.</small>
       <div class="sublbl" style="margin:0">Custos fixos por mês</div>
       <div class="costs" id="ccFixed"></div>
       <button class="linkbtn" id="ccAddFixed" type="button" style="align-self:flex-start">+ Adicionar custo fixo</button>
       <small id="ccTotal" style="color:var(--muted)"></small>
+    </section>
+    <section class="card" id="notifCard">
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>Notificações</h2></div>
+      <div id="notifNative" hidden style="display:flex;flex-direction:column;gap:12px">
+        <div class="seg" id="notifSeg" role="group" aria-label="Notificações" style="grid-template-columns:1fr 1fr"></div>
+        <label class="f"><span>Horário do aviso</span><input id="notifTime" type="time" value="09:00"></label>
+        <small id="notifInfo" style="color:var(--muted)"></small>
+      </div>
+      <small id="notifWeb" style="color:var(--muted)">As notificações no celular funcionam no app Android (APK). Aqui no navegador os avisos aparecem dentro do app, no topo das listas.</small>
     </section>
     <section class="card" id="wppCard" hidden>
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>WhatsApp para enviar</h2></div>
@@ -623,6 +672,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     <section class="card" id="costCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Custos e lucro</h2><span class="private">Só você vê</span></div>
       <div class="pl" id="plBox"></div>
+      <small id="costBreak" style="color:var(--muted)"></small>
       <div class="warnline" id="costWarn" hidden></div>
       <div class="sublbl" style="margin:0">Outros custos deste pedido</div>
       <div class="costs" id="extraCosts"></div>
@@ -754,7 +804,7 @@ function localAssetUrl(id){ return LA.urls.get(id)||""; }
 async function laPut(id, blob){ const db=await laOpen(); await new Promise((res,rej)=>{ const tx=db.transaction("a","readwrite"); tx.objectStore("a").put(blob,id); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); });
   const old=LA.urls.get(id); if(old) URL.revokeObjectURL(old); LA.urls.set(id, URL.createObjectURL(blob)); }
 const localAssets={ async upload(blob){ const id=uid().replace(/-/g,""); try{ await laPut(id, blob); }catch(e){ throw {code:"quota_or_state"}; } return {id, url:localAssetUrl(id)}; } };
-const PALETTES=[{"id": "verde", "label": "Random Prints", "band": "#24433F", "accent": "#3E6A64", "accent2": "#7266A4"}, {"id": "lavanda", "label": "Lavanda", "band": "#2E2848", "accent": "#5E5199", "accent2": "#3E6A64"}, {"id": "azul", "label": "Azul marinho", "band": "#1B3654", "accent": "#2B5D93", "accent2": "#B4652B"}, {"id": "grafite", "label": "Grafite", "band": "#22262E", "accent": "#3A4250", "accent2": "#A7663A"}, {"id": "vinho", "label": "Vinho", "band": "#47192A", "accent": "#8A2E4B", "accent2": "#3E6A64"}, {"id": "laranja", "label": "Preto e laranja", "band": "#111111", "accent": "#E2560B", "accent2": "#FFFFFF"}];
+const PALETTES=[{"id": "verde", "label": "Random Prints", "band": "#24433F", "accent": "#3E6A64", "accent2": "#7266A4"}, {"id": "lavanda", "label": "Lavanda", "band": "#2E2848", "accent": "#5E5199", "accent2": "#3E6A64"}, {"id": "azul", "label": "Azul marinho", "band": "#1B3654", "accent": "#2B5D93", "accent2": "#B4652B"}, {"id": "grafite", "label": "Grafite", "band": "#22262E", "accent": "#3A4250", "accent2": "#A7663A"}, {"id": "vinho", "label": "Vinho", "band": "#47192A", "accent": "#8A2E4B", "accent2": "#3E6A64"}, {"id": "laranja", "label": "Preto e laranja", "band": "#111111", "accent": "#E2560B", "accent2": "#FFFFFF"}, {"id": "pixel", "label": "Pixel art", "band": "#1D2B53", "accent": "#FF004D", "accent2": "#29ADFF"}];
 const ls = {get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 const brl = v=> (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 const esc = s=> String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -776,12 +826,15 @@ function calc(r){
 }
 function received(r){ const c=calc(r); return r.pay==="pago" ? c.total : r.pay==="sinal" ? c.dep : 0; }
 function dueOf(r){ if(r.status==="cancelado") return 0; return Math.max(0, calc(r).total - received(r)); }
+function perPieceCost(){ const v=((company().costs)||{}).perPiece; return (v===undefined||v===null||v==="") ? 3 : num(v); }
 function costOf(r){
   const items=(r.items||[]).reduce((s,it)=> s + num(it.qty)*num(it.cost), 0);
+  const pieces=(r.items||[]).reduce((s,it)=> s + Math.max(0,num(it.qty)), 0);
+  const supplies=pieces*perPieceCost();
   const extra=(r.extraCosts||[]).reduce((s,x)=> s + num(x.amount), 0);
-  const total=calc(r).total, cost=items+extra, profit=total-cost;
+  const total=calc(r).total, cost=items+supplies+extra, profit=total-cost;
   const missing=(r.items||[]).filter(it=> num(it.qty)>0 && !(num(it.cost)>0)).length;
-  return {items, extra, cost, profit, margin: total? profit/total : 0, missing};
+  return {items, supplies, pieces, extra, cost, profit, margin: total? profit/total : 0, missing};
 }
 function expiresOn(r){ return addDays(r.date||today(), Math.max(1,num(r.validDays)||7)); }
 function isExpired(r){ return today() > expiresOn(r); }
@@ -869,7 +922,7 @@ function onData(ready){
   if(ready.company) applyPrefs(getPrefs());
   if(ready.order) migrateOrders();
   if(ready.quote) migrateQuotes();
-  if(!booted){ if(!(ready.quote&&ready.order&&ready.company)) return; booted=true; $("#loading").hidden=true; render(); bootAlert(); return; }
+  if(!booted){ if(!(ready.quote&&ready.order&&ready.company)) return; booted=true; $("#loading").hidden=true; render(); bootAlert(); notifBoot(); return; }
   if(ui.view==="list"){ if(ui.tab==="quote"||ui.tab==="order") renderList(); else if(ui.tab==="report") renderReport(); }
   if(ui.view==="edit") renderStatus();
   renderCounts(); renderBrand();
@@ -880,7 +933,7 @@ const chains={}, timers={};
 function persist(kind, rec){
   const body=clone(rec);
   if(Array.isArray(body.mockups)) body.mockups=body.mockups.filter(m=>!m._busy).map(m=>{ delete m._preview; delete m._busy; return m; });
-  chains[rec.id]=(chains[rec.id]||Promise.resolve()).then(()=>repo.put(kind, body)).then(()=>setSaved("Salvo")).catch(e=>{
+  chains[rec.id]=(chains[rec.id]||Promise.resolve()).then(()=>repo.put(kind, body)).then(()=>{ setSaved("Salvo"); scheduleNotifs(); }).catch(e=>{
     setSaved("");
     toast(e&&e.code==="quota_exceeded" ? "Espaço cheio: exclua orçamentos antigos para salvar novos." : "Não foi possível salvar. Verifique a conexão e tente de novo.");
   });
@@ -916,7 +969,7 @@ function render(){
   $("#topTitle").textContent = ({quote:"Orçamentos",order:"Pedidos",report:"Relatórios",company:"Ajustes"})[ui.tab];
   $("#saveState").textContent = repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
   renderCounts(); renderBrand();
-  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderCostCenter(); renderTrash(); renderWppCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
+  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
   else renderEditor();
 }
 document.querySelectorAll(".tab").forEach(b=> b.addEventListener("click",()=>{ ui.tab=b.dataset.tab; ui.filter="all"; ui.payf="all"; ui.search=""; $("#search").value=""; render(); window.scrollTo({top:0}); }));
@@ -1859,6 +1912,7 @@ function renderPL(){
     <div><small>Custos</small><strong>${brl(k.cost)}</strong></div>
     <div class="${k.profit<0?"bad":""}"><small>Lucro</small><strong>${brl(k.profit)}</strong></div>
     <div class="${marginClass(k.margin,c.total)}"><small>Margem</small><strong>${c.total?Math.round(k.margin*100)+"%":"—"}</strong></div>`;
+  $("#costBreak").textContent = `Custos = peças e estampas ${brl(k.items)} + insumos ${brl(k.supplies)} (${k.pieces} peça${k.pieces===1?"":"s"} × ${brl(perPieceCost())})${k.extra?` + outros ${brl(k.extra)}`:""}.`;
   const w=$("#costWarn"); w.hidden=!k.missing; w.textContent = k.missing ? `${k.missing} ${k.missing>1?"itens estão":"item está"} sem custo informado. O lucro pode estar maior do que o real.` : "";
 }
 function renderCosts(){
@@ -1877,6 +1931,7 @@ $("#extraCosts").addEventListener("click",e=>{ if(!e.target.closest("[data-xdel]
 function ccData(){ if(!coEdit) coEdit=company(); const c=coEdit.costs||{}; if(!Array.isArray(c.fixed)) c.fixed=[]; coEdit.costs=c; return c; }
 function renderCostCenter(){
   const c=ccData();
+  $("#ccPerPiece").value = (c.perPiece===undefined||c.perPiece===null||c.perPiece==="") ? 3 : c.perPiece;
   $("#ccFixed").innerHTML = c.fixed.map((x,i)=>`<div class="crow" data-cc="fixed" data-i="${i}">
       <input id="cfn_${esc(x.id)}" data-k="name" value="${esc(x.name||"")}" placeholder="Ex.: Energia, internet, MEI" aria-label="Custo fixo">
       <input id="cfa_${esc(x.id)}" data-k="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="R$ / mês" aria-label="Valor por mês">
@@ -1889,6 +1944,7 @@ function renderCostCenter(){
     if(row.dataset.cc==="fixed"){ const tf=c.fixed.reduce((s2,x)=>s2+num(x.amount),0); $("#ccTotal").textContent = tf ? `Custos fixos: ${brl(tf)} por mês. Entram no lucro líquido do relatório.` : ""; } });
   $(id).addEventListener("click",e=>{ if(!e.target.closest("[data-ccdel]")) return; const row=e.target.closest("[data-cc]"); const c=ccData(); c[row.dataset.cc].splice(+row.dataset.i,1); saveCompany(); renderCostCenter(); });
 });
+$("#ccPerPiece").addEventListener("input",e=>{ ccData().perPiece=e.target.value; saveCompany(); });
 $("#ccAddFixed").addEventListener("click",()=>{ const c=ccData(); c.fixed.push({id:uid(),name:"",amount:""}); renderCostCenter(); const l=$("#ccFixed .crow:last-child input"); if(l) l.focus(); });
 
 /* ================= Lixeira ================= */
@@ -2152,6 +2208,70 @@ $("#printMats").addEventListener("click",e=>{ const mc=e.target.closest("[data-m
   saveCompany(); renderPrintCfg(); });
 $("#addMat").addEventListener("click",()=>{ const c=prData(); c.materials.push({id:uid().slice(0,8), name:"", width:"", length:100, tiers:[{min:0,price:""}]}); saveCompany(); renderPrintCfg(); });
 $("#tierMode").addEventListener("change",e=>{ prData().tierMode=e.target.value; saveCompany(); });
+
+
+/* ================= Notificações no celular (app Android) ================= */
+const NOTIF_KEY="rp_notif_v1";
+function notifCfg(){ return Object.assign({on:true, time:"09:00", ids:[]}, ls.get(NOTIF_KEY)||{}); }
+function setNotifCfg(p){ ls.set(NOTIF_KEY, Object.assign(notifCfg(), p)); }
+function ln(method, opts){ const C=window.Capacitor; if(C && typeof C.nativePromise==="function") return C.nativePromise("LocalNotifications", method, opts||{}); if(C&&C.Plugins&&C.Plugins.LocalNotifications) return C.Plugins.LocalNotifications[method](opts||{}); return Promise.reject(new Error("native")); }
+function nid(str){ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0)%2000000000+1; }
+function atDay(iso, time){ const [hh,mm]=(time||"09:00").split(":").map(Number); const d=new Date(iso+"T00:00:00"); d.setHours(hh||9, mm||0, 0, 0); return d; }
+function buildNotifs(){
+  const cfg=notifCfg(), now=Date.now(), list=[];
+  const add=(key, day, title, body, extra)=>{ const at=atDay(day, cfg.time); if(at.getTime()>now+30000) list.push({id:nid(key), title, body, schedule:{at:at.toISOString(), allowWhileIdle:true}, smallIcon:"ic_stat_rp", iconColor:"#24433F", extra}); };
+  data.quote.forEach(r=>{ if(!OPEN_Q.includes(r.status)) return; const exp=expiresOn(r), who=r.clientName||"cliente";
+    add(`q4-${r.id}-${exp}`, addDays(exp,-4), "Orçamento vencendo", `Orçamento Nº ${pad(r.number)} (${who}) vence em 4 dias, em ${fmtDate(exp)}.`, {kind:"quote", id:r.id});
+    add(`q1-${r.id}-${exp}`, addDays(exp,-1), "Orçamento vence amanhã", `Orçamento Nº ${pad(r.number)} (${who}) vence amanhã. Vale falar com o cliente.`, {kind:"quote", id:r.id});
+  });
+  data.order.forEach(r=>{ if(r.status==="entregue"||r.status==="cancelado"||!r.deliveryDate) return; const d=r.deliveryDate, who=r.clientName||"cliente";
+    add(`o3-${r.id}-${d}`, addDays(d,-3), "Pedido perto do prazo", `Faltam 3 dias para entregar o pedido Nº ${pad(r.number)} (${who}), em ${fmtDate(d)}.`, {kind:"order", id:r.id});
+    add(`o1-${r.id}-${d}`, addDays(d,-1), "Entrega amanhã", `O pedido Nº ${pad(r.number)} (${who}) precisa ser entregue amanhã.`, {kind:"order", id:r.id});
+    add(`o0-${r.id}-${d}`, addDays(d,1), "Pedido atrasado", `O pedido Nº ${pad(r.number)} (${who}) passou da data de entrega (${fmtDate(d)}).`, {kind:"order", id:r.id});
+  });
+  return list.sort((a,b)=>a.schedule.at<b.schedule.at?-1:1).slice(0,60);
+}
+let notifTimer=null;
+function scheduleNotifs(){ if(!NATIVE) return; clearTimeout(notifTimer); notifTimer=setTimeout(doSchedule, 1500); }
+async function doSchedule(){
+  const cfg=notifCfg();
+  try{
+    const old=(cfg.ids||[]).map(id=>({id}));
+    if(old.length) await ln("cancel",{notifications:old}).catch(()=>{});
+    if(!cfg.on){ setNotifCfg({ids:[]}); renderNotifInfo(0); return; }
+    const perm=await ln("checkPermissions").catch(()=>({display:"denied"}));
+    if(perm.display!=="granted"){ renderNotifInfo(-1); return; }
+    const list=buildNotifs();
+    if(list.length) await ln("schedule",{notifications:list});
+    setNotifCfg({ids:list.map(n=>n.id)}); renderNotifInfo(list.length, list[0]);
+  }catch(e){ renderNotifInfo(-2); }
+}
+function renderNotifInfo(n, first){
+  const el=$("#notifInfo"); if(!el) return;
+  el.textContent = n===-1 ? "As notificações estão bloqueadas. Toque em Ligadas para permitir, ou libere nas configurações do Android → Apps → Random Prints → Notificações."
+    : n===-2 ? "Não foi possível agendar as notificações agora."
+    : !notifCfg().on ? "Notificações desligadas."
+    : n ? `${n} aviso${n>1?"s":""} agendado${n>1?"s":""}. Próximo: ${new Date(first.schedule.at).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}. Você recebe aviso 4 dias e 1 dia antes de um orçamento vencer, e 3 dias e 1 dia antes da entrega de um pedido (e no dia seguinte, se atrasar).`
+    : "Nenhum aviso para agendar agora. Assim que um orçamento ou pedido chegar perto do prazo, o celular avisa.";
+}
+function renderNotifCard(){
+  $("#notifNative").hidden=!NATIVE; $("#notifWeb").hidden=NATIVE; if(!NATIVE) return;
+  const c=notifCfg();
+  $("#notifSeg").innerHTML=[["on","Ligadas"],["off","Desligadas"]].map(([k,l])=>`<button type="button" class="seg-b" data-nf="${k}" aria-pressed="${(c.on?"on":"off")===k}">${l}</button>`).join("");
+  $("#notifTime").value=c.time||"09:00"; scheduleNotifs();
+}
+$("#notifSeg").addEventListener("click",async e=>{ const b=e.target.closest("[data-nf]"); if(!b) return; const on=b.dataset.nf==="on";
+  if(on){ try{ const r=await ln("requestPermissions"); if(r.display!=="granted"){ toast("Permita as notificações para receber os avisos."); } }catch(_){} }
+  setNotifCfg({on}); renderNotifCard(); });
+$("#notifTime").addEventListener("change",e=>{ setNotifCfg({time:e.target.value||"09:00"}); scheduleNotifs(); });
+async function notifBoot(){
+  if(!NATIVE) return;
+  const c=notifCfg();
+  if(c.on && !c.asked){ setNotifCfg({asked:true}); try{ await ln("requestPermissions"); }catch(_){} }
+  scheduleNotifs();
+  try{ const C=window.Capacitor; if(C && C.Plugins && C.Plugins.LocalNotifications && C.Plugins.LocalNotifications.addListener)
+    C.Plugins.LocalNotifications.addListener("localNotificationActionPerformed", ev=>{ const x=ev&&ev.notification&&ev.notification.extra; if(x&&x.id&&data[x.kind]&&data[x.kind].get(x.id)) openRecord(x.kind, x.id); }); }catch(_){}
+}
 
 initRepo();
 })();

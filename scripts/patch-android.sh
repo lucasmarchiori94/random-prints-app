@@ -20,6 +20,12 @@ if ! grep -q "com.whatsapp.w4b" "$MAN"; then
   sed -i 's#</manifest>#    <queries>\n        <package android:name="com.whatsapp" />\n        <package android:name="com.whatsapp.w4b" />\n    </queries>\n</manifest>#' "$MAN"
 fi
 
+# Notificações (Android 13+) e ícone pequeno das notificações
+if ! grep -q POST_NOTIFICATIONS "$MAN"; then
+  sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />#' "$MAN"
+fi
+cp -r native/res/. android/app/src/main/res/
+
 # Cores da barra de status (verde da marca)
 COLORS=android/app/src/main/res/values/colors.xml
 if [ -f "$COLORS" ]; then
