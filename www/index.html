@@ -430,6 +430,7 @@ details.pcalc[open]>summary{border-bottom:1px dashed var(--line)}
 .psz{display:grid;grid-template-columns:1fr auto 1fr auto auto;gap:6px;align-items:center}
 .psz input{padding:9px 8px;text-align:center}
 .psz span{color:var(--muted);font-weight:700;font-size:13px}
+.psz.p3t{grid-template-columns:1fr auto 1fr auto}
 .pc-res{background:var(--field);border-radius:10px;padding:10px 12px;font-size:13.5px;line-height:1.5}
 .pc-res b{font-variant-numeric:tabular-nums}
 .pc-res .big{font-size:16px;color:var(--accent);font-weight:800}
@@ -579,6 +580,20 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
       <div id="printMats" style="display:flex;flex-direction:column;gap:10px"></div>
       <button class="linkbtn" id="addMat" type="button" style="align-self:flex-start">+ Cadastrar outro material (ex.: papel sublimático)</button>
       <label class="f"><span>Qual faixa de preço usar</span><select id="tierMode"></select></label>
+    </section>
+    <section class="card" id="p3dCard">
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>Impressão 3D</h2></div>
+      <p style="margin:0;color:var(--muted);font-size:14px">Quando o item tem a técnica Impressão 3D, o cálculo da estampa vira o cálculo da peça: filamento usado + energia do tempo de impressão + tempo de limpeza. Os insumos da peça 3D entram no lugar dos insumos normais.</p>
+      <div class="grid">
+        <label class="f"><span>Preço do kg do filamento (R$)</span><input data-p3k="kg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="120,00"></label>
+        <label class="f"><span>Insumos por peça 3D (R$)</span><input data-p3k="supplies" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1,50"></label>
+        <label class="f"><span>Valor da sua hora de limpeza (R$)</span><input data-p3k="hour" type="number" min="0" step="0.01" inputmode="decimal" placeholder="20,00"></label>
+        <label class="f"><span>Consumo da impressora (W)</span><input data-p3k="watts" type="number" min="0" step="1" inputmode="numeric" placeholder="120"></label>
+        <label class="f"><span>Tarifa de energia (R$/kWh)</span><input data-p3k="kwh" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1,00"></label>
+        <label class="f"><span>Preço da impressora (opcional)</span><input data-p3k="printer" type="number" min="0" step="1" inputmode="decimal" placeholder="Deixe vazio para ignorar"></label>
+        <label class="f"><span>Vida útil da impressora (horas)</span><input data-p3k="life" type="number" min="1" step="100" inputmode="numeric" placeholder="5000"></label>
+      </div>
+      <small id="p3Ex" style="color:var(--muted)"></small>
     </section>
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Centro de custos</h2><span class="private">Só você vê</span></div>
@@ -782,9 +797,10 @@ const PRODUCTS = {
   "Caneca":   {tech:"Sublimação", desc:"Cerâmica branca 325 ml"},
   "Copo":     {tech:"Silk",       desc:"Copo long drink 350 ml"},
   "Eco bag":  {tech:"Silk",       desc:"Algodão cru 35×40 cm"},
+  "Peça 3D":  {tech:"Impressão 3D", desc:"Impressão 3D em PLA"},
   "Outro":    {tech:"",           desc:""}
 };
-const TECHS = ["DTF","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","Outra"];
+const TECHS = ["DTF","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","Impressão 3D","Outra"];
 const STATUS = {
   quote: {rascunho:{l:"Rascunho",c:"gray"}, enviado:{l:"Enviado",c:"blue"}, aguardando:{l:"Aguardando sinal",c:"amber"}, aprovado:{l:"Aprovado",c:"green"}, recusado:{l:"Recusado",c:"red"}, vencido:{l:"Vencido",c:"orange"}},
   order: {producao:{l:"Em produção",c:"blue"}, pronto:{l:"Pronto p/ entrega",c:"violet"}, entregue:{l:"Entregue",c:"green"}, cancelado:{l:"Cancelado",c:"gray"}}
@@ -860,11 +876,12 @@ function perPieceCost(){ const v=((company().costs)||{}).perPiece; return (v===u
 function costOf(r){
   const items=(r.items||[]).reduce((s,it)=> s + num(it.qty)*num(it.cost), 0);
   const pieces=(r.items||[]).reduce((s,it)=> s + Math.max(0,num(it.qty)), 0);
-  const supplies=pieces*perPieceCost();
+  const pieces3d=(r.items||[]).reduce((s,it)=> s + (is3d(it)?Math.max(0,num(it.qty)):0), 0);
+  const supplies=(pieces-pieces3d)*perPieceCost() + pieces3d*p3dCfg().supplies;
   const extra=(r.extraCosts||[]).reduce((s,x)=> s + num(x.amount), 0);
   const total=calc(r).total, cost=items+supplies+extra, profit=total-cost;
   const missing=(r.items||[]).filter(it=> num(it.qty)>0 && !(num(it.cost)>0)).length;
-  return {items, supplies, pieces, extra, cost, profit, margin: total? profit/total : 0, missing};
+  return {items, supplies, pieces, pieces3d, extra, cost, profit, margin: total? profit/total : 0, missing};
 }
 function expiresOn(r){ return addDays(r.date||today(), Math.max(1,num(r.validDays)||7)); }
 function isExpired(r){ return today() > expiresOn(r); }
@@ -999,7 +1016,7 @@ function render(){
   $("#topTitle").textContent = ({quote:"Orçamentos",order:"Pedidos",report:"Relatórios",company:"Ajustes"})[ui.tab];
   $("#saveState").textContent = repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
   renderCounts(); renderBrand();
-  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
+  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
   else renderEditor();
 }
 document.querySelectorAll(".tab").forEach(b=> b.addEventListener("click",()=>{ ui.tab=b.dataset.tab; ui.filter="all"; ui.payf="all"; ui.search=""; $("#search").value=""; render(); window.scrollTo({top:0}); }));
@@ -1121,7 +1138,7 @@ $("#newQuote").addEventListener("click",()=>{
 /* ================= Empresa ================= */
 let coEdit=null, coTimer=null;
 function renderCompany(){
-  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg());
+  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{}));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
   $("#storeNote").textContent = repo.mode==="db"
@@ -1262,7 +1279,7 @@ function renderItems(){
       <label class="f full"><span>Descrição</span><input id="d_${esc(it.id)}" data-f="desc" value="${esc(it.desc)}" placeholder="Tamanho, cor, material, arte…"></label>
       <label class="f"><span>Quantidade</span><input id="qt_${esc(it.id)}" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.qty)}"></label>
       <label class="f"><span>Valor unitário (R$)</span><input id="v_${esc(it.id)}" data-f="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(it.price)}"></label>
-      <label class="f"><span>Custo da peça lisa (R$)</span><input id="b_${esc(it.id)}" data-f="blankCost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(it.blankCost??"")}" placeholder="Sem estampa"></label>
+      ${is3d(it)?"":`<label class="f"><span>Custo da peça lisa (R$)</span><input id="b_${esc(it.id)}" data-f="blankCost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(it.blankCost??"")}" placeholder="Sem estampa"></label>`}
       <label class="f"><span>Custo unit. total · só você vê</span><input id="c_${esc(it.id)}" data-f="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(it.cost??"")}" placeholder="R$" ${usesCalc(it)?"readonly":""}></label>
       ${printCalcHTML(it)}
     </div>`).join("") + `<datalist id="prodList">${catalog().products.filter(x=>String(x.name||"").trim()).map(x=>`<option value="${esc(x.name)}">`).join("")}</datalist>`;
@@ -1271,12 +1288,14 @@ function renderItems(){
 function onItemEdit(e){
   const el=e.target, row=el.closest(".item"); if(!row) return;
   if(el.dataset.ps!==undefined || el.dataset.pf!==undefined){ onPrintEdit(el,row); return; }
+  if(el.dataset.p3!==undefined){ on3dEdit(el,row); return; }
   if(!el.dataset.f) return;
   const it=cur.items.find(x=>x.id===row.dataset.id); if(!it) return;
+  const was3d=is3d(it);
   it[el.dataset.f]=el.value;
   if(el.dataset.f==="product"){ const pr=catalogFind(it.product); if(pr){
       const fill=(f,v)=>{ if(v===""||v==null) return; it[f]=v; const inp=row.querySelector(`[data-f="${f}"]`); if(inp) inp.value=v; };
-      if(!(num(it.blankCost)>0) && !(num(it.cost)>0) && num(pr.cost)>0) fill("blankCost", num(pr.cost));
+      if(!is3d(it) && !/3d/i.test(String(pr.tech||"")) && !(num(it.blankCost)>0) && !(num(it.cost)>0) && num(pr.cost)>0) fill("blankCost", num(pr.cost));
       if(!(it.print&&it.print.sizes&&it.print.sizes.length) && num(pr.printW)>0 && num(pr.printH)>0){ it.print={mat:pr.printMat||defMatId(), gap:0, sizes:[{w:num(pr.printW),h:num(pr.printH)}]}; setTimeout(()=>{ renderItems(); touch(); },0); }
       if(!(num(it.price)>0) && num(pr.price)>0) fill("price", num(pr.price));
       if(!it.desc && pr.desc) fill("desc", pr.desc);
@@ -1284,6 +1303,7 @@ function onItemEdit(e){
   } }
   row.querySelector("[data-sub]").textContent = brl(num(it.qty)*num(it.price));
   if(["blankCost","qty"].includes(el.dataset.f)) refreshPrintCosts();
+  if(["product","tech"].includes(el.dataset.f) && is3d(it)!==was3d){ if(is3d(it)){ delete it.print; delete it.blankCost; } recalcPrints(cur); setTimeout(()=>{ renderItems(); const d=document.querySelector(`.item[data-id="${CSS.escape(it.id)}"] details.pcalc`); if(d&&is3d(it)) d.open=true; },0); }
   touch();
 }
 $("#items").addEventListener("input",onItemEdit);
@@ -1942,7 +1962,7 @@ function renderPL(){
     <div><small>Custos</small><strong>${brl(k.cost)}</strong></div>
     <div class="${k.profit<0?"bad":""}"><small>Lucro</small><strong>${brl(k.profit)}</strong></div>
     <div class="${marginClass(k.margin,c.total)}"><small>Margem</small><strong>${c.total?Math.round(k.margin*100)+"%":"—"}</strong></div>`;
-  $("#costBreak").textContent = `Custos = peças e estampas ${brl(k.items)} + insumos ${brl(k.supplies)} (${k.pieces} peça${k.pieces===1?"":"s"} × ${brl(perPieceCost())})${k.extra?` + outros ${brl(k.extra)}`:""}.`;
+  $("#costBreak").textContent = `Custos = peças e estampas ${brl(k.items)} + insumos ${brl(k.supplies)} (${k.pieces3d? [k.pieces-k.pieces3d?`${k.pieces-k.pieces3d} × ${brl(perPieceCost())}`:"", `${k.pieces3d} peça${k.pieces3d===1?"":"s"} 3D × ${brl(p3dCfg().supplies)}`].filter(Boolean).join(" + ") : `${k.pieces} peça${k.pieces===1?"":"s"} × ${brl(perPieceCost())}`})${k.extra?` + outros ${brl(k.extra)}`:""}.`;
   const w=$("#costWarn"); w.hidden=!k.missing; w.textContent = k.missing ? `${k.missing} ${k.missing>1?"itens estão":"item está"} sem custo informado. O lucro pode estar maior do que o real.` : "";
 }
 function renderCosts(){
@@ -2045,7 +2065,12 @@ function defaultCatalog(){
   old.forEach(x=>{ if(x.name && !products.some(p=>p.name.toLowerCase()===String(x.name).trim().toLowerCase())) products.push({id:uid(), name:x.name, tech:"", desc:"", price:"", cost:x.cost}); });
   return {products, techs:TECHS.slice()};
 }
-function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return c; return defaultCatalog(); }
+function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return with3d(c); return Object.assign(defaultCatalog(),{p3dAdded:true}); }
+/* acrescenta a Impressão 3D uma única vez em catálogos já salvos (se você apagar depois, ela não volta) */
+function with3d(c){ if(c.p3dAdded) return c; const o=clone(c); o.p3dAdded=true;
+  if(!o.techs.some(t=>/3d/i.test(String(t||"")))){ const i=o.techs.indexOf("Outra"); i>=0? o.techs.splice(i,0,"Impressão 3D") : o.techs.push("Impressão 3D"); }
+  if(!o.products.some(x=>/3d/i.test(String(x.name||"")+" "+String(x.tech||"")))) o.products.push({id:uid(), name:"Peça 3D", tech:"Impressão 3D", desc:"Impressão 3D em PLA", price:"", cost:""});
+  return o; }
 function techList(){ return catalog().techs.map(t=>String(t||"").trim()).filter(Boolean); }
 function techOptions(sel){ const l=techList(); if(sel && !l.includes(sel)) l.push(sel); return l.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); }
 function catalogFind(name){ const n=String(name||"").trim().toLowerCase(); if(!n) return null; return catalog().products.find(x=>String(x.name||"").trim().toLowerCase()===n)||null; }
@@ -2139,7 +2164,7 @@ function printCfg(){
 }
 function defMatId(){ return printCfg().materials[0].id; }
 function matById(id){ const m=printCfg().materials; return m.find(x=>x.id===id) || m[0]; }
-function usesCalc(it){ return !!(it.print && Array.isArray(it.print.sizes) && it.print.sizes.some(z=>num(z.w)>0&&num(z.h)>0)) || (it.blankCost!==undefined && it.blankCost!=="" ); }
+function usesCalc(it){ if(is3d(it)) return has3d(it); return !!(it.print && Array.isArray(it.print.sizes) && it.print.sizes.some(z=>num(z.w)>0&&num(z.h)>0)) || (it.blankCost!==undefined && it.blankCost!=="" ); }
 function printArea(it){ if(!it.print||!Array.isArray(it.print.sizes)) return 0; const g=num(it.print.gap); return it.print.sizes.reduce((s2,z)=> (num(z.w)>0&&num(z.h)>0) ? s2+(num(z.w)+g)*(num(z.h)+g) : s2, 0); }
 function sortedTiers(m){ return (m.tiers||[]).map(t=>({min:num(t.min), price:num(t.price)})).filter(t=>t.price>0).sort((a,b)=>a.min-b.min); }
 function metersFor(r, mat){ const w=Math.max(1,num(mat.width)); return (r.items||[]).reduce((s2,it)=> (it.print && (it.print.mat||defMatId())===mat.id) ? s2 + printArea(it)*Math.max(0,num(it.qty))/(w*100) : s2, 0); }
@@ -2156,7 +2181,7 @@ function printUnitCost(it, r){
   return a/(Math.max(1,num(mat.width))*100)*t.price;
 }
 function recalcPrints(r){
-  (r.items||[]).forEach(it=>{ if(!usesCalc(it)) return; const pc=Math.round(printUnitCost(it,r)*100)/100; it.printCost=pc; it.cost=Math.round((num(it.blankCost)+pc)*100)/100; });
+  (r.items||[]).forEach(it=>{ if(!usesCalc(it)) return; if(is3d(it)){ it.cost=Math.round(p3dCost(it).unit*100)/100; return; } const pc=Math.round(printUnitCost(it,r)*100)/100; it.printCost=pc; it.cost=Math.round((num(it.blankCost)+pc)*100)/100; });
 }
 function printSummary(it, r){
   if(!it.print || !printArea(it)) return "";
@@ -2169,6 +2194,7 @@ function printSummary(it, r){
     ${num(it.qty)||0} peças: <b>${brl(unit*(num(it.qty)||0))}</b> de estampa</div>`;
 }
 function printCalcHTML(it){
+  if(is3d(it)) return p3dCalcHTML(it);
   const p=it.print||{mat:defMatId(), gap:0, sizes:[]}, sizes=(p.sizes&&p.sizes.length)?p.sizes:[{w:"",h:""}];
   const mats=printCfg().materials, has=!!printArea(it);
   return `<details class="pcalc" ${has?"open":""}><summary>${svg2(RULER_D)} Calcular estampa<span class="pc-sum" data-psum>${has?brl(printUnitCost(it,cur))+"/peça":""}</span></summary>
@@ -2202,10 +2228,61 @@ function refreshPrintCosts(){
   document.querySelectorAll("#items .item").forEach(row=>{
     const it=cur.items.find(x=>x.id===row.dataset.id); if(!it) return;
     const ci=row.querySelector('[data-f="cost"]'); if(ci){ if(usesCalc(it)){ ci.readOnly=true; if(document.activeElement!==ci) ci.value=it.cost??""; } else ci.readOnly=false; }
+    if(is3d(it)){ const pr=row.querySelector("[data-pres]"); if(pr) pr.innerHTML=p3dSummary(it); const ps=row.querySelector("[data-psum]"); if(ps) ps.textContent = has3d(it) ? brl(p3dCost(it).unit)+"/peça" : ""; return; }
     const pr=row.querySelector("[data-pres]"); if(pr) pr.innerHTML=printSummary(it,cur);
     const ps=row.querySelector("[data-psum]"); if(ps) ps.textContent = printArea(it) ? brl(printUnitCost(it,cur))+"/peça" : "";
   });
 }
+
+/* ================= Impressão 3D ================= */
+const P3D_DEF={kg:120, watts:120, kwh:1.00, printer:"", life:5000, hour:20, supplies:1.5};
+function p3dCfg(){ const c=Object.assign({}, P3D_DEF, company().p3d||{}); const o={}; Object.keys(P3D_DEF).forEach(k=>{ o[k]= (c[k]===""||c[k]==null) ? (k==="printer"?0:num(P3D_DEF[k])) : num(c[k]); }); return o; }
+function is3d(it){ const t=String(it.tech||"").trim(); return t ? /3d/i.test(t) : /3d/i.test(String(it.product||"")); }
+function has3d(it){ const p=it.p3d||{}; return num(p.g)>0 || num(p.ph)>0 || num(p.pm)>0 || num(p.cm)>0; }
+function p3dCost(it){
+  const c=p3dCfg(), p=it.p3d||{}, hours=num(p.ph)+num(p.pm)/60;
+  const fil=num(p.g)/1000*c.kg, energy=hours*c.watts/1000*c.kwh, mach=(c.printer>0&&c.life>0)? hours*c.printer/c.life : 0, clean=num(p.cm)/60*c.hour;
+  return {fil, energy, mach, clean, hours, unit: fil+energy+mach+clean};
+}
+const fmtH=h=>{ const t=Math.round(h*60), hh=Math.floor(t/60), mm=t%60; return hh? `${hh}h${mm?String(mm).padStart(2,"0"):""}` : `${mm} min`; };
+function p3dSummary(it){
+  if(!has3d(it)) return `<div class="pc-res">Preencha o filamento e os tempos para ver o custo da peça.</div>`;
+  const c=p3dCfg(), k=p3dCost(it), q=num(it.qty)||0, p=it.p3d||{};
+  return `<div class="pc-res"><span class="big">${brl(k.unit)}</span> de custo por peça<br>
+    Filamento: ${num(p.g).toLocaleString("pt-BR",{maximumFractionDigits:1})} g × ${brl(c.kg)}/kg = <b>${brl(k.fil)}</b><br>
+    Energia: ${fmtH(k.hours)} × ${c.watts} W × ${brl(c.kwh)}/kWh = <b>${brl(k.energy)}</b><br>
+    ${c.printer>0?`Desgaste da impressora: ${fmtH(k.hours)} × ${brl(c.printer/Math.max(1,c.life))}/h = <b>${brl(k.mach)}</b><br>`:""}
+    Limpeza e acabamento: ${num(p.cm)||0} min × ${brl(c.hour)}/h = <b>${brl(k.clean)}</b><br>
+    + insumos ${brl(c.supplies)} por peça (entram no total do pedido)<br>
+    ${q} peça${q===1?"":"s"}: <b>${brl((Math.round(k.unit*100)/100+c.supplies)*q)}</b> com insumos</div>`;
+}
+const CUBE_D='<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>';
+function p3dCalcHTML(it){
+  const p=it.p3d||{}, has=has3d(it);
+  const inp=(k,ph,step,mode,label)=>`<input data-p3="${k}" type="number" min="0" step="${step}" inputmode="${mode}" value="${esc(p[k]??"")}" placeholder="${ph}" aria-label="${label}">`;
+  return `<details class="pcalc" open><summary>${svg2(CUBE_D)} Calcular custo da peça 3D<span class="pc-sum" data-psum>${has?brl(p3dCost(it).unit)+"/peça":""}</span></summary>
+    <div class="pc-body">
+      <label class="f"><span>Filamento gasto (g)</span>${inp("g","Ex.: 45","0.1","decimal","Filamento em gramas")}</label>
+      <div class="sublbl" style="margin:0">Tempo de impressão</div>
+      <div class="psz p3t">${inp("ph","0","1","numeric","Horas de impressão")}<span>h</span>${inp("pm","0","1","numeric","Minutos de impressão")}<span>min</span></div>
+      <label class="f"><span>Tempo para limpar a peça (min)</span>${inp("cm","Ex.: 10","1","numeric","Minutos de limpeza")}</label>
+      <small style="color:var(--muted)">Filamento a ${brl(p3dCfg().kg)}/kg. Ajuste preço do filamento, energia e hora de trabalho em Ajustes → Impressão 3D.</small>
+      <div data-pres>${p3dSummary(it)}</div>
+    </div></details>`;
+}
+function on3dEdit(el,row){
+  const it=cur.items.find(x=>x.id===row.dataset.id); if(!it) return;
+  it.p3d=it.p3d||{}; it.p3d[el.dataset.p3]=el.value;
+  refreshPrintCosts(); touch();
+}
+function p3Data(){ if(!coEdit) coEdit=company(); if(!coEdit.p3d) coEdit.p3d=Object.assign({}, P3D_DEF, clone(company().p3d||{})); return coEdit.p3d; }
+function renderP3dCfg(){
+  const c=p3Data();
+  document.querySelectorAll("[data-p3k]").forEach(el=>{ const v=c[el.dataset.p3k]; el.value = (v===undefined||v===null) ? "" : v; });
+  renderP3dCfgEx();
+}
+document.querySelectorAll("[data-p3k]").forEach(el=> el.addEventListener("input",()=>{ p3Data()[el.dataset.p3k]=el.value; saveCompany(); renderP3dCfgEx(); }));
+function renderP3dCfgEx(){ const ex=p3dCost({p3d:{g:50, ph:2, pm:0, cm:10}}), cf=p3dCfg(); $("#p3Ex").textContent = `Exemplo: peça de 50 g, 2h de impressão e 10 min de limpeza = filamento ${brl(ex.fil)} + energia ${brl(ex.energy)}${ex.mach?` + impressora ${brl(ex.mach)}`:""} + limpeza ${brl(ex.clean)} + insumos ${brl(cf.supplies)} = ${brl(ex.unit+cf.supplies)}.`; }
 
 /* Ajustes: materiais e faixas */
 function prData(){ if(!coEdit) coEdit=company(); if(!coEdit.prints || !Array.isArray(coEdit.prints.materials) || !coEdit.prints.materials.length) coEdit.prints=clone(printCfg()); return coEdit.prints; }
