@@ -570,9 +570,9 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
       <div class="sublbl" style="margin:0">Produtos</div>
       <div class="pcards" id="catProducts"></div>
       <button class="linkbtn" id="catAddProduct" type="button" style="align-self:flex-start">+ Cadastrar produto</button>
-      <div class="sublbl" style="margin:0">Técnicas</div>
+      <div class="sublbl" style="margin:0">Técnicas / materiais</div>
       <div class="costs" id="catTechs"></div>
-      <button class="linkbtn" id="catAddTech" type="button" style="align-self:flex-start">+ Cadastrar técnica</button>
+      <button class="linkbtn" id="catAddTech" type="button" style="align-self:flex-start">+ Cadastrar técnica ou material</button>
     </section>
     <section class="card" id="printCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg></span>Estampa (DTF e outros)</h2><span class="private">Só você vê</span></div>
@@ -583,9 +583,11 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     </section>
     <section class="card" id="p3dCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/></svg></span>Impressão 3D</h2></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">Quando o item tem a técnica Impressão 3D, o cálculo da estampa vira o cálculo da peça: filamento usado + energia do tempo de impressão + tempo de limpeza. Os insumos da peça 3D entram no lugar dos insumos normais.</p>
+      <p style="margin:0;color:var(--muted);font-size:14px">Quando o item tem um filamento (PLA, PETG, ABS, TPU…) em Técnica / material, o cálculo da estampa vira o cálculo da peça: filamento usado + energia do tempo de impressão + tempo de limpeza. Os insumos da peça 3D entram no lugar dos insumos normais.</p>
+      <div class="sublbl" style="margin:0">Filamentos (preço do kg)</div>
+      <div class="costs" id="p3Fils"></div>
+      <button class="linkbtn" id="p3AddFil" type="button" style="align-self:flex-start">+ Cadastrar filamento</button>
       <div class="grid">
-        <label class="f"><span>Preço do kg do filamento (R$)</span><input data-p3k="kg" type="number" min="0" step="0.01" inputmode="decimal" placeholder="120,00"></label>
         <label class="f"><span>Insumos por peça 3D (R$)</span><input data-p3k="supplies" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1,50"></label>
         <label class="f"><span>Valor da sua hora de limpeza (R$)</span><input data-p3k="hour" type="number" min="0" step="0.01" inputmode="decimal" placeholder="20,00"></label>
         <label class="f"><span>Consumo da impressora (W)</span><input data-p3k="watts" type="number" min="0" step="1" inputmode="numeric" placeholder="120"></label>
@@ -797,10 +799,10 @@ const PRODUCTS = {
   "Caneca":   {tech:"Sublimação", desc:"Cerâmica branca 325 ml"},
   "Copo":     {tech:"Silk",       desc:"Copo long drink 350 ml"},
   "Eco bag":  {tech:"Silk",       desc:"Algodão cru 35×40 cm"},
-  "Peça 3D":  {tech:"Impressão 3D", desc:"Impressão 3D em PLA"},
+  "Peça 3D":  {tech:"PLA", desc:"Impressão 3D em PLA"},
   "Outro":    {tech:"",           desc:""}
 };
-const TECHS = ["DTF","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","Impressão 3D","Outra"];
+const TECHS = ["DTF","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","PLA","PETG","ABS","TPU","Outra"];
 const STATUS = {
   quote: {rascunho:{l:"Rascunho",c:"gray"}, enviado:{l:"Enviado",c:"blue"}, aguardando:{l:"Aguardando sinal",c:"amber"}, aprovado:{l:"Aprovado",c:"green"}, recusado:{l:"Recusado",c:"red"}, vencido:{l:"Vencido",c:"orange"}},
   order: {producao:{l:"Em produção",c:"blue"}, pronto:{l:"Pronto p/ entrega",c:"violet"}, entregue:{l:"Entregue",c:"green"}, cancelado:{l:"Cancelado",c:"gray"}}
@@ -1138,7 +1140,7 @@ $("#newQuote").addEventListener("click",()=>{
 /* ================= Empresa ================= */
 let coEdit=null, coTimer=null;
 function renderCompany(){
-  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{}));
+  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
   $("#storeNote").textContent = repo.mode==="db"
@@ -1275,7 +1277,7 @@ function renderItems(){
       <div class="row-h"><span class="tag">ITEM ${i+1}</span><span class="sub" data-sub>${brl(num(it.qty)*num(it.price))}</span>
         <button type="button" class="icon-btn" data-del aria-label="Remover item ${i+1}">Remover</button></div>
       <label class="f"><span>Produto</span><input id="p_${esc(it.id)}" data-f="product" value="${esc(it.product)}" placeholder="Ex.: Squeeze" list="prodList"></label>
-      <label class="f"><span>Técnica</span><select id="t_${esc(it.id)}" data-f="tech"><option value="">—</option>${techOptions(it.tech)}</select></label>
+      <label class="f"><span>Técnica / material</span><select id="t_${esc(it.id)}" data-f="tech"><option value="">—</option>${techOptions(it.tech)}</select></label>
       <label class="f full"><span>Descrição</span><input id="d_${esc(it.id)}" data-f="desc" value="${esc(it.desc)}" placeholder="Tamanho, cor, material, arte…"></label>
       <label class="f"><span>Quantidade</span><input id="qt_${esc(it.id)}" data-f="qty" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.qty)}"></label>
       <label class="f"><span>Valor unitário (R$)</span><input id="v_${esc(it.id)}" data-f="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(it.price)}"></label>
@@ -1303,7 +1305,7 @@ function onItemEdit(e){
   } }
   row.querySelector("[data-sub]").textContent = brl(num(it.qty)*num(it.price));
   if(["blankCost","qty"].includes(el.dataset.f)) refreshPrintCosts();
-  if(["product","tech"].includes(el.dataset.f) && is3d(it)!==was3d){ if(is3d(it)){ delete it.print; delete it.blankCost; } recalcPrints(cur); setTimeout(()=>{ renderItems(); const d=document.querySelector(`.item[data-id="${CSS.escape(it.id)}"] details.pcalc`); if(d&&is3d(it)) d.open=true; },0); }
+  if(["product","tech"].includes(el.dataset.f) && (is3d(it)!==was3d || (el.dataset.f==="tech" && is3d(it)))){ if(is3d(it)){ delete it.print; delete it.blankCost; } recalcPrints(cur); setTimeout(()=>{ renderItems(); const d=document.querySelector(`.item[data-id="${CSS.escape(it.id)}"] details.pcalc`); if(d&&is3d(it)) d.open=true; },0); }
   touch();
 }
 $("#items").addEventListener("input",onItemEdit);
@@ -1849,7 +1851,7 @@ function repDocPages(d){
       <div class="rsec"><div class="lbl">Produtos mais vendidos</div>${d.products.length?tbl(top(d.products,8),[{h:"Produto",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}</div>
       <div class="rsec"><div class="lbl">Melhores clientes</div>${d.clients.length?tbl(top(d.clients,8),[{h:"Cliente",v:r=>esc(r.name)},{h:"Pedidos",n:1,v:r=>r.n},{h:"Valor",n:1,v:r=>brl(r.revenue)}]):`<p class="rnone">—</p>`}</div>
     </div>
-    <div class="rsec"><div class="lbl">Por técnica</div>${d.techs.length?tbl(d.techs,[{h:"Técnica",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}
+    <div class="rsec"><div class="lbl">Por técnica / material</div>${d.techs.length?tbl(d.techs,[{h:"Técnica / material",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}
       <p class="rnote">Valores por produto e técnica já com o desconto proporcional de cada pedido, sem frete.</p></div>`;
   const ordCols=[{h:"Nº",v:r=>pad(r.number)},{h:"Data",v:r=>fmtDate(r.date)},{h:"Cliente",v:r=>esc(r.clientName||"—")},{h:"Status",v:r=>(STATUS.order[r.status]||{l:r.status}).l},{h:"Entrega",v:r=>fmtDate(r.deliveryDate)},{h:"Peças",n:1,v:r=>(r.items||[]).reduce((s,it)=>s+num(it.qty),0)},{h:"Total",n:1,v:r=>brl(calc(r).total)}];
   const chunks=[]; for(let i=0;i<d.orders.length;i+=30) chunks.push(d.orders.slice(i,i+30));
@@ -2065,11 +2067,15 @@ function defaultCatalog(){
   old.forEach(x=>{ if(x.name && !products.some(p=>p.name.toLowerCase()===String(x.name).trim().toLowerCase())) products.push({id:uid(), name:x.name, tech:"", desc:"", price:"", cost:x.cost}); });
   return {products, techs:TECHS.slice()};
 }
-function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return with3d(c); return Object.assign(defaultCatalog(),{p3dAdded:true}); }
-/* acrescenta a Impressão 3D uma única vez em catálogos já salvos (se você apagar depois, ela não volta) */
-function with3d(c){ if(c.p3dAdded) return c; const o=clone(c); o.p3dAdded=true;
-  if(!o.techs.some(t=>/3d/i.test(String(t||"")))){ const i=o.techs.indexOf("Outra"); i>=0? o.techs.splice(i,0,"Impressão 3D") : o.techs.push("Impressão 3D"); }
-  if(!o.products.some(x=>/3d/i.test(String(x.name||"")+" "+String(x.tech||"")))) o.products.push({id:uid(), name:"Peça 3D", tech:"Impressão 3D", desc:"Impressão 3D em PLA", price:"", cost:""});
+function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return with3d(c); return Object.assign(defaultCatalog(),{p3dAdded:true, filAdded:true}); }
+/* materiais de impressão 3D (PLA, PETG, ABS, TPU) entram uma única vez em catálogos já salvos; se você apagar depois, não voltam */
+const FIL_DEF=["PLA","PETG","ABS","TPU"];
+function with3d(c){ if(c.filAdded) return c; const o=clone(c); o.p3dAdded=true; o.filAdded=true;
+  let at=o.techs.findIndex(t=>String(t||"").trim()==="Impressão 3D");
+  if(at>=0) o.techs.splice(at,1); else { at=o.techs.indexOf("Outra"); if(at<0) at=o.techs.length; }
+  FIL_DEF.filter(f=>!o.techs.some(t=>String(t||"").trim().toLowerCase()===f.toLowerCase())).reverse().forEach(f=>o.techs.splice(at,0,f));
+  o.products.forEach(x=>{ if(String(x.tech||"").trim()==="Impressão 3D") x.tech="PLA"; });
+  if(!o.products.some(x=>/3d/i.test(String(x.name||"")) || isFil(x.tech))) o.products.push({id:uid(), name:"Peça 3D", tech:"PLA", desc:"Impressão 3D em PLA", price:"", cost:""});
   return o; }
 function techList(){ return catalog().techs.map(t=>String(t||"").trim()).filter(Boolean); }
 function techOptions(sel){ const l=techList(); if(sel && !l.includes(sel)) l.push(sel); return l.map(t=>`<option ${t===sel?"selected":""}>${esc(t)}</option>`).join(""); }
@@ -2080,7 +2086,7 @@ function renderCatalog(){
   $("#catProducts").innerHTML = c.products.map((x,i)=>`<div class="pcard" data-pi="${i}">
       <div class="ph"><b>PRODUTO ${i+1}</b><button type="button" class="icon-btn" data-pdel aria-label="Apagar produto">Apagar</button></div>
       <label class="f full"><span>Nome</span><input id="pn_${esc(x.id)}" data-pk="name" value="${esc(x.name||"")}" placeholder="Ex.: Boné bordado"></label>
-      <label class="f"><span>Técnica padrão</span><select id="pt_${esc(x.id)}" data-pk="tech"><option value="">—</option>${c.techs.filter(t=>String(t||"").trim()).map(t=>`<option ${t===x.tech?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
+      <label class="f"><span>Técnica / material padrão</span><select id="pt_${esc(x.id)}" data-pk="tech"><option value="">—</option>${c.techs.filter(t=>String(t||"").trim()).map(t=>`<option ${t===x.tech?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
       <label class="f"><span>Preço de venda (R$)</span><input id="pp_${esc(x.id)}" data-pk="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.price??"")}" placeholder="Opcional"></label>
       <label class="f full"><span>Descrição padrão</span><input id="pd_${esc(x.id)}" data-pk="desc" value="${esc(x.desc||"")}" placeholder="Ex.: Aba curva, bordado frontal"></label>
       <label class="f full"><span>Custo da peça lisa (R$) · só você vê</span><input id="pc_${esc(x.id)}" data-pk="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.cost??"")}" placeholder="Sem a estampa"></label>
@@ -2088,7 +2094,7 @@ function renderCatalog(){
       <label class="f"><span>Altura (cm)</span><input id="ph_${esc(x.id)}" data-pk="printH" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(x.printH??"")}" placeholder="Ex.: 40"></label>
     </div>`).join("") || `<small style="color:var(--muted)">Nenhum produto cadastrado.</small>`;
   $("#catTechs").innerHTML = c.techs.map((t,i)=>`<div class="crow" data-ti="${i}" style="grid-template-columns:1fr auto">
-      <input id="tk_${i}" data-tk value="${esc(t||"")}" placeholder="Ex.: Bordado 3D" aria-label="Técnica">
+      <input id="tk_${i}" data-tk value="${esc(t||"")}" placeholder="Ex.: Bordado ou PETG" aria-label="Técnica ou material">
       <button type="button" class="icon-btn" data-tkdel aria-label="Apagar técnica">Apagar</button></div>`).join("") || `<small style="color:var(--muted)">Nenhuma técnica cadastrada.</small>`;
 }
 $("#catProducts").addEventListener("input",e=>{ const row=e.target.closest("[data-pi]"); if(!row||!e.target.dataset.pk) return; catData().products[+row.dataset.pi][e.target.dataset.pk]=e.target.value; saveCompany(); });
@@ -2236,20 +2242,26 @@ function refreshPrintCosts(){
 
 /* ================= Impressão 3D ================= */
 const P3D_DEF={kg:120, watts:120, kwh:1.00, printer:"", life:5000, hour:20, supplies:1.5};
+const FIL_KG={PLA:120, PETG:130, ABS:120, TPU:180};
+/* lista de filamentos com preço do kg; usa o preço antigo único (kg) como preço do PLA */
+function filList(src){ const c=src||company().p3d||{}; if(Array.isArray(c.fils) && c.fils.length) return c.fils;
+  return FIL_DEF.map(n=>({name:n, kg: n==="PLA" && c.kg!==undefined && c.kg!=="" ? c.kg : FIL_KG[n]})); }
+function isFil(t){ const n=String(t||"").trim().toLowerCase(); return !!n && filList().some(f=>String(f.name||"").trim().toLowerCase()===n); }
+function filFor(it){ const n=String(it.tech||"").trim().toLowerCase(), l=filList(); return l.find(f=>String(f.name||"").trim().toLowerCase()===n) || l[0] || {name:"Filamento", kg:p3dCfg().kg}; }
 function p3dCfg(){ const c=Object.assign({}, P3D_DEF, company().p3d||{}); const o={}; Object.keys(P3D_DEF).forEach(k=>{ o[k]= (c[k]===""||c[k]==null) ? (k==="printer"?0:num(P3D_DEF[k])) : num(c[k]); }); return o; }
-function is3d(it){ const t=String(it.tech||"").trim(); return t ? /3d/i.test(t) : /3d/i.test(String(it.product||"")); }
+function is3d(it){ const t=String(it.tech||"").trim(); return t ? (isFil(t) || t==="Impressão 3D") : /3d/i.test(String(it.product||"")); }
 function has3d(it){ const p=it.p3d||{}; return num(p.g)>0 || num(p.ph)>0 || num(p.pm)>0 || num(p.cm)>0; }
 function p3dCost(it){
-  const c=p3dCfg(), p=it.p3d||{}, hours=num(p.ph)+num(p.pm)/60;
-  const fil=num(p.g)/1000*c.kg, energy=hours*c.watts/1000*c.kwh, mach=(c.printer>0&&c.life>0)? hours*c.printer/c.life : 0, clean=num(p.cm)/60*c.hour;
-  return {fil, energy, mach, clean, hours, unit: fil+energy+mach+clean};
+  const c=p3dCfg(), p=it.p3d||{}, hours=num(p.ph)+num(p.pm)/60, fm=filFor(it), kg=num(fm.kg);
+  const fil=num(p.g)/1000*kg, energy=hours*c.watts/1000*c.kwh, mach=(c.printer>0&&c.life>0)? hours*c.printer/c.life : 0, clean=num(p.cm)/60*c.hour;
+  return {fil, energy, mach, clean, hours, kg, fname:fm.name, unit: fil+energy+mach+clean};
 }
 const fmtH=h=>{ const t=Math.round(h*60), hh=Math.floor(t/60), mm=t%60; return hh? `${hh}h${mm?String(mm).padStart(2,"0"):""}` : `${mm} min`; };
 function p3dSummary(it){
   if(!has3d(it)) return `<div class="pc-res">Preencha o filamento e os tempos para ver o custo da peça.</div>`;
   const c=p3dCfg(), k=p3dCost(it), q=num(it.qty)||0, p=it.p3d||{};
   return `<div class="pc-res"><span class="big">${brl(k.unit)}</span> de custo por peça<br>
-    Filamento: ${num(p.g).toLocaleString("pt-BR",{maximumFractionDigits:1})} g × ${brl(c.kg)}/kg = <b>${brl(k.fil)}</b><br>
+    Filamento ${esc(k.fname)}: ${num(p.g).toLocaleString("pt-BR",{maximumFractionDigits:1})} g × ${brl(k.kg)}/kg = <b>${brl(k.fil)}</b><br>
     Energia: ${fmtH(k.hours)} × ${c.watts} W × ${brl(c.kwh)}/kWh = <b>${brl(k.energy)}</b><br>
     ${c.printer>0?`Desgaste da impressora: ${fmtH(k.hours)} × ${brl(c.printer/Math.max(1,c.life))}/h = <b>${brl(k.mach)}</b><br>`:""}
     Limpeza e acabamento: ${num(p.cm)||0} min × ${brl(c.hour)}/h = <b>${brl(k.clean)}</b><br>
@@ -2266,7 +2278,7 @@ function p3dCalcHTML(it){
       <div class="sublbl" style="margin:0">Tempo de impressão</div>
       <div class="psz p3t">${inp("ph","0","1","numeric","Horas de impressão")}<span>h</span>${inp("pm","0","1","numeric","Minutos de impressão")}<span>min</span></div>
       <label class="f"><span>Tempo para limpar a peça (min)</span>${inp("cm","Ex.: 10","1","numeric","Minutos de limpeza")}</label>
-      <small style="color:var(--muted)">Filamento a ${brl(p3dCfg().kg)}/kg. Ajuste preço do filamento, energia e hora de trabalho em Ajustes → Impressão 3D.</small>
+      <small style="color:var(--muted)">${esc(filFor(it).name)} a ${brl(num(filFor(it).kg))}/kg. Ajuste preço dos filamentos, energia e hora de trabalho em Ajustes → Impressão 3D.</small>
       <div data-pres>${p3dSummary(it)}</div>
     </div></details>`;
 }
@@ -2275,14 +2287,26 @@ function on3dEdit(el,row){
   it.p3d=it.p3d||{}; it.p3d[el.dataset.p3]=el.value;
   refreshPrintCosts(); touch();
 }
-function p3Data(){ if(!coEdit) coEdit=company(); if(!coEdit.p3d) coEdit.p3d=Object.assign({}, P3D_DEF, clone(company().p3d||{})); return coEdit.p3d; }
+function p3Data(){ if(!coEdit) coEdit=company(); if(!coEdit.p3d) coEdit.p3d=Object.assign({}, P3D_DEF, clone(company().p3d||{})); if(!Array.isArray(coEdit.p3d.fils)||!coEdit.p3d.fils.length) coEdit.p3d.fils=clone(filList(coEdit.p3d)); return coEdit.p3d; }
+function renderFils(){ const c=p3Data();
+  $("#p3Fils").innerHTML = c.fils.map((f,i)=>`<div class="crow" data-fi="${i}">
+      <input data-fk="name" value="${esc(f.name||"")}" placeholder="Ex.: PETG" aria-label="Filamento">
+      <input data-fk="kg" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(f.kg??"")}" placeholder="R$ / kg" aria-label="Preço do kg">
+      <button type="button" class="icon-btn" data-fdel aria-label="Remover filamento">Remover</button></div>`).join(""); }
+$("#p3Fils").addEventListener("input",e=>{ const row=e.target.closest("[data-fi]"); if(!row||!e.target.dataset.fk) return; const c=p3Data(), f=c.fils[+row.dataset.fi], old=String(f.name||"").trim(); f[e.target.dataset.fk]=e.target.value;
+  if(e.target.dataset.fk==="name"){ const t=catData().techs, k=t.findIndex(x=>String(x||"").trim()===old); const nv=String(e.target.value).trim(); if(k>=0 && old) t[k]=nv; else if(nv && !t.some(x=>String(x||"").trim().toLowerCase()===nv.toLowerCase())){ const o=t.indexOf("Outra"); o>=0? t.splice(o,0,nv) : t.push(nv); }
+    catData().products.forEach(x=>{ if(old && String(x.tech||"").trim()===old) x.tech=nv; }); }
+  saveCompany(); renderP3dCfgEx(); });
+$("#p3Fils").addEventListener("change",()=>setTimeout(()=>{ renderCatalog(); },0));
+$("#p3Fils").addEventListener("click",e=>{ if(!e.target.closest("[data-fdel]")) return; const c=p3Data(); if(c.fils.length<=1){ toast("Deixe pelo menos um filamento."); return; } c.fils.splice(+e.target.closest("[data-fi]").dataset.fi,1); saveCompany(); renderFils(); renderP3dCfgEx(); });
+$("#p3AddFil").addEventListener("click",()=>{ p3Data().fils.push({name:"", kg:""}); renderFils(); const l=$("#p3Fils .crow:last-child input"); if(l) l.focus(); });
 function renderP3dCfg(){
   const c=p3Data();
   document.querySelectorAll("[data-p3k]").forEach(el=>{ const v=c[el.dataset.p3k]; el.value = (v===undefined||v===null) ? "" : v; });
-  renderP3dCfgEx();
+  renderFils(); renderP3dCfgEx();
 }
 document.querySelectorAll("[data-p3k]").forEach(el=> el.addEventListener("input",()=>{ p3Data()[el.dataset.p3k]=el.value; saveCompany(); renderP3dCfgEx(); }));
-function renderP3dCfgEx(){ const ex=p3dCost({p3d:{g:50, ph:2, pm:0, cm:10}}), cf=p3dCfg(); $("#p3Ex").textContent = `Exemplo: peça de 50 g, 2h de impressão e 10 min de limpeza = filamento ${brl(ex.fil)} + energia ${brl(ex.energy)}${ex.mach?` + impressora ${brl(ex.mach)}`:""} + limpeza ${brl(ex.clean)} + insumos ${brl(cf.supplies)} = ${brl(ex.unit+cf.supplies)}.`; }
+function renderP3dCfgEx(){ const ex=p3dCost({tech:(filList()[0]||{}).name, p3d:{g:50, ph:2, pm:0, cm:10}}), cf=p3dCfg(); $("#p3Ex").textContent = `Exemplo: peça de 50 g de ${ex.fname}, 2h de impressão e 10 min de limpeza = filamento ${brl(ex.fil)} + energia ${brl(ex.energy)}${ex.mach?` + impressora ${brl(ex.mach)}`:""} + limpeza ${brl(ex.clean)} + insumos ${brl(cf.supplies)} = ${brl(ex.unit+cf.supplies)}.`; }
 
 /* Ajustes: materiais e faixas */
 function prData(){ if(!coEdit) coEdit=company(); if(!coEdit.prints || !Array.isArray(coEdit.prints.materials) || !coEdit.prints.materials.length) coEdit.prints=clone(printCfg()); return coEdit.prints; }
