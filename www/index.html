@@ -573,6 +573,19 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 .icon-btn:is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]){padding:7px 11px;border-radius:9px;font-size:14px}
 :is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]):hover,#logoClear:hover,.btn.danger:not(.solid):hover{background:color-mix(in srgb,var(--st-red) 16%,var(--surface))!important}
 .mock .ph .x[data-mdel]{background:var(--st-red)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+
+.bal{display:flex;flex-direction:column;background:var(--field);border-radius:12px;padding:6px 14px;font-variant-numeric:tabular-nums}
+.bal>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.bal>div:first-child{border-top:0}
+.bal span{min-width:0;color:var(--ink)}
+.bal .m span{color:var(--muted)}
+.bal .m b{color:var(--muted);font-weight:650}
+.bal .s{font-weight:700}
+.bal .t{font-size:17px;font-weight:800;border-top:2px solid var(--line)}
+.bal .t.pos b{color:var(--st-green)}.bal .neg{color:var(--st-red)!important}
+#repProfit.pl{display:block}
+#repProfit .bal>div{background:none;border-radius:0;padding:9px 0;min-width:0}
+#repProfit .bal{padding:4px 14px}
 .btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
 /* ===== leitura tranquila: mais respiro, menos peso visual, menos maiúsculas (vale para todos os temas) ===== */
 body{line-height:1.55}
@@ -733,14 +746,16 @@ section.card.fold > .card-h h2{min-width:0}
       <small id="p3Ex" style="color:var(--muted)"></small>
     </section>
     <section class="card">
-      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Centro de custos</h2><span class="private">Só você vê</span></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">Os custos fixos entram no lucro líquido dos relatórios, na tela, no PDF e na planilha, proporcionais ao período escolhido. O custo de cada produto fica em Produtos e técnicas.</p>
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Insumos por peça</h2><span class="private">Só você vê</span></div>
       <label class="f"><span>Insumos por peça produzida (R$)</span><input id="ccPerPiece" type="number" min="0" step="0.01" inputmode="decimal" placeholder="3,00"></label>
       <small style="color:var(--muted);margin-top:-6px">Tags, panfletos, fita térmica, desgaste de ferramentas. Entra no custo de cada peça de todos os pedidos.</small>
-      <div class="sublbl" style="margin:0">Custos fixos por mês</div>
+    </section>
+    <section class="card" id="fixedCard">
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14h3M8.5 17h6"/></svg></span>Despesas fixas do mês</h2><small id="ccCount"></small></div>
+      <p style="margin:0;color:var(--muted);font-size:14px">O que a empresa paga todo mês para continuar funcionando, como Claude, DAS do MEI, Canva e internet. <b>Não muda nenhum orçamento nem pedido</b>: aparece só nos Relatórios, no balanço do mês, descontado do lucro.</p>
       <div class="costs" id="ccFixed"></div>
-      <button class="linkbtn" id="ccAddFixed" type="button" style="align-self:flex-start">+ Adicionar custo fixo</button>
-      <small id="ccTotal" style="color:var(--muted)"></small>
+      <button class="linkbtn" id="ccAddFixed" type="button" style="align-self:flex-start">+ Cadastrar despesa fixa</button>
+      <small id="ccTotal" style="color:var(--muted);font-weight:700"></small>
     </section>
     <section class="card" id="notifCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span>Notificações</h2></div>
@@ -793,7 +808,7 @@ section.card.fold > .card-h h2{min-width:0}
       <small style="color:var(--muted)">Considera os pedidos pela data do pedido. Cancelados ficam fora dos valores.</small>
     </section>
     <div class="kpis kpis4" id="repKpis"></div>
-    <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Lucro e margem</h2><span class="private">Só você vê</span></div>
+    <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2s1.2 1.7 2.8 2 2.8.8 2.8 2-1.2 2-2.8 2c-1.2 0-2.3-.5-2.8-1.4M12 6.5v11"/></svg></span>Balanço do período</h2><span class="private">Só você vê</span></div>
       <div class="pl" id="repProfit"></div>
       <div class="warnline" id="repProfitWarn" hidden></div>
       <div class="tablewrap" id="repFixedList"></div>
@@ -1976,13 +1991,15 @@ function renderReport(){
   if(rep.period==="custom"){ $("#repFrom").value=d.from; $("#repTo").value=d.to; }
   $("#repRangeLbl").textContent = `${fmtDate(d.from)} a ${fmtDate(d.to)}`;
   $("#repKpis").innerHTML = repKpis(d).map(([l,v,s])=>`<div class="kpi"><small>${l}</small><strong>${v}</strong><span>${s}</span></div>`).join("");
-  $("#repProfit").innerHTML = `<div><small>Custos dos pedidos</small><strong>${brl(d.costSum)}</strong></div>
-    <div class="${marginClass(d.margin,d.revenue)}"><small>Lucro bruto</small><strong>${brl(d.profit)}</strong></div>
-    <div><small>Custos fixos</small><strong>${brl(d.fixed)}</strong></div>
-    <div class="${d.net<0?"bad":marginClass(d.netMargin,d.revenue)}"><small>Lucro líquido</small><strong>${brl(d.net)}</strong></div>`;
+  $("#repProfit").innerHTML = `<div class="bal">
+      <div><span>Faturamento</span><b>${brl(d.revenue)}</b></div>
+      <div class="m"><span>− Custos dos pedidos (peças, estampas, insumos)</span><b>${brl(d.costSum)}</b></div>
+      <div class="s"><span>= Lucro bruto</span><b class="${d.profit<0?"neg":""}">${brl(d.profit)}</b></div>
+      <div class="m"><span>− Despesas fixas${d.months!==1?` (${d.months.toLocaleString("pt-BR",{maximumFractionDigits:1})} ${d.months>=1.95?"meses":"mês"})`:""}</span><b>${brl(d.fixed)}</b></div>
+      <div class="t ${d.net<0?"neg":"pos"}"><span>= Lucro líquido</span><b>${brl(d.net)}</b></div></div>`;
   const pw=$("#repProfitWarn"); pw.hidden=!d.missingCost; pw.textContent = d.missingCost ? `${d.missingCost} ${d.missingCost>1?"pedidos têm":"pedido tem"} itens sem custo informado. O lucro pode estar maior do que o real.` : "";
-  $("#repFixedList").innerHTML = d.fixedList.length ? `<table class="rt" style="min-width:0"><thead><tr><th>Custo fixo</th><th class="n">Por mês</th><th class="n">No período</th></tr></thead><tbody>${d.fixedList.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${brl(x.monthly)}</td><td class="n">${brl(x.period)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${brl(d.fixedMonthly)}</td><td class="n">${brl(d.fixed)}</td></tr></tfoot></table>` : "";
-  $("#repRecv").textContent = `Margem bruta ${d.revenue?Math.round(d.margin*100)+"%":"—"} · margem líquida ${d.revenue?Math.round(d.netMargin*100)+"%":"—"}. Recebido ${brl(d.recv)} · a receber ${brl(d.dueAmt)}.${d.fixedMonthly?` Custos fixos: ${brl(d.fixedMonthly)}/mês × ${d.months.toLocaleString("pt-BR",{maximumFractionDigits:1})} ${d.months>=1.95?"meses":"mês"} no período.`:" Cadastre custos fixos em Ajustes → Centro de custos."}`;
+  $("#repFixedList").innerHTML = d.fixedList.length ? `<table class="rt" style="min-width:0"><thead><tr><th>Despesa fixa</th><th class="n">Por mês</th><th class="n">No período</th></tr></thead><tbody>${d.fixedList.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${brl(x.monthly)}</td><td class="n">${brl(x.period)}</td></tr>`).join("")}</tbody><tfoot><tr><td>Total</td><td class="n">${brl(d.fixedMonthly)}</td><td class="n">${brl(d.fixed)}</td></tr></tfoot></table>` : "";
+  $("#repRecv").textContent = `Margem bruta ${d.revenue?Math.round(d.margin*100)+"%":"—"} · margem líquida ${d.revenue?Math.round(d.netMargin*100)+"%":"—"}. Recebido ${brl(d.recv)} · a receber ${brl(d.dueAmt)}.${d.fixedMonthly?` Despesas fixas: ${brl(d.fixedMonthly)}/mês × ${d.months.toLocaleString("pt-BR",{maximumFractionDigits:1})} ${d.months>=1.95?"meses":"mês"} no período.`:" Cadastre as despesas fixas (Claude, DAS, Canva…) em Ajustes → Despesas fixas do mês."}`;
   $("#repChartLbl").textContent = d.byDay ? "por dia, pedidos não cancelados" : "por mês, pedidos não cancelados";
   $("#repChart").innerHTML = d.orders.length ? chartHTML(d,false) : `<div class="empty" style="padding:16px">Nenhum pedido neste período.</div>`;
   $("#repProducts").innerHTML = hbarsHTML(d.products,{limit:6, sub:r=>`${r.units.toLocaleString("pt-BR")} un.`});
@@ -2015,8 +2032,8 @@ function repDocPages(d){
   const top=(rows,lim,label)=>{ const t=rows.slice(0,lim), rest=rows.slice(lim); if(rest.length) t.push({name:`Outros (${rest.length})`,units:rest.reduce((s,r)=>s+(r.units||0),0),n:rest.reduce((s,r)=>s+(r.n||0),0),revenue:rest.reduce((s,r)=>s+r.revenue,0)}); return t; };
   const tot=d.revenue||1;
   const p1=`<div class="info rinfo">${repKpis(d).map(([l,v,s],i)=>`<div${i===0?' class="no"':""}><div class="lbl">${l}</div><p>${v}</p><small>${s}</small></div>`).join("")}</div>
-    <div class="info rinfo" style="margin-top:10px"><div><div class="lbl">Custos dos pedidos</div><p>${brl(d.costSum)}</p></div><div><div class="lbl">Lucro bruto</div><p>${brl(d.profit)}</p><small>margem ${d.revenue?Math.round(d.margin*100)+"%":"—"}</small></div><div><div class="lbl">Custos fixos</div><p>${brl(d.fixed)}</p></div><div><div class="lbl">Lucro líquido</div><p>${brl(d.net)}</p><small>margem ${d.revenue?Math.round(d.netMargin*100)+"%":"—"}</small></div></div>
-    ${d.fixedList.length?`<div class="rsec"><div class="lbl">Custos fixos considerados (${d.months.toLocaleString("pt-BR",{maximumFractionDigits:1})} ${d.months>=1.95?"meses":"mês"})</div>${tbl([...d.fixedList,{name:"Total",monthly:d.fixedMonthly,period:d.fixed}],[{h:"Custo fixo",v:x=>esc(x.name)},{h:"Por mês",n:1,v:x=>brl(x.monthly)},{h:"No período",n:1,v:x=>brl(x.period)}])}</div>`:""}
+    <div class="info rinfo" style="margin-top:10px"><div><div class="lbl">Custos dos pedidos</div><p>${brl(d.costSum)}</p></div><div><div class="lbl">Lucro bruto</div><p>${brl(d.profit)}</p><small>margem ${d.revenue?Math.round(d.margin*100)+"%":"—"}</small></div><div><div class="lbl">Despesas fixas</div><p>${brl(d.fixed)}</p></div><div><div class="lbl">Lucro líquido</div><p>${brl(d.net)}</p><small>margem ${d.revenue?Math.round(d.netMargin*100)+"%":"—"}</small></div></div>
+    ${d.fixedList.length?`<div class="rsec"><div class="lbl">Despesas fixas consideradas (${d.months.toLocaleString("pt-BR",{maximumFractionDigits:1})} ${d.months>=1.95?"meses":"mês"})</div>${tbl([...d.fixedList,{name:"Total",monthly:d.fixedMonthly,period:d.fixed}],[{h:"Custo fixo",v:x=>esc(x.name)},{h:"Por mês",n:1,v:x=>brl(x.monthly)},{h:"No período",n:1,v:x=>brl(x.period)}])}</div>`:""}
     <div class="rsec"><div class="lbl">Faturamento ${d.byDay?"por dia":"por mês"}</div>${d.orders.length?chartHTML(d,true):`<p class="rnone">Nenhum pedido no período.</p>`}</div>
     <div class="rcols">
       <div class="rsec"><div class="lbl">Produtos mais vendidos</div>${d.products.length?tbl(top(d.products,8),[{h:"Produto",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}</div>
@@ -2068,7 +2085,7 @@ $("#repCsv").addEventListener("click",async()=>{
   rows.push([]); rows.push(["Resumo do período"]);
   rows.push(["Faturamento", n2(d.revenue)]); rows.push(["Custos dos pedidos", n2(d.costSum)]); rows.push(["Lucro bruto", n2(d.profit)]);
   d.fixedList.forEach(x=> rows.push([`Custo fixo: ${x.name}`, n2(x.period), `(${n2(x.monthly)} por mês)`]));
-  rows.push(["Custos fixos do período", n2(d.fixed)]); rows.push(["Lucro líquido", n2(d.net)]);
+  rows.push(["Despesas fixas do período", n2(d.fixed)]); rows.push(["Lucro líquido", n2(d.net)]);
   await save(repFile(d)+".csv", "﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n"));
 });
 
@@ -2170,15 +2187,15 @@ function renderCostCenter(){
   const c=ccData();
   $("#ccPerPiece").value = (c.perPiece===undefined||c.perPiece===null||c.perPiece==="") ? 3 : c.perPiece;
   $("#ccFixed").innerHTML = c.fixed.map((x,i)=>`<div class="crow" data-cc="fixed" data-i="${i}">
-      <input id="cfn_${esc(x.id)}" data-k="name" value="${esc(x.name||"")}" placeholder="Ex.: Energia, internet, MEI" aria-label="Custo fixo">
+      <input id="cfn_${esc(x.id)}" data-k="name" value="${esc(x.name||"")}" placeholder="Ex.: Claude, DAS do MEI, Canva" aria-label="Nome da despesa">
       <input id="cfa_${esc(x.id)}" data-k="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="R$ / mês" aria-label="Valor por mês">
-      <button type="button" class="icon-btn" data-ccdel aria-label="Remover">Remover</button></div>`).join("") || `<small style="color:var(--muted)">Nenhum custo fixo. Exemplos: energia, internet, aluguel, DAS do MEI, assinatura de programas.</small>`;
-  const tf=c.fixed.reduce((s2,x)=>s2+num(x.amount),0);
-  $("#ccTotal").textContent = tf ? `Custos fixos: ${brl(tf)} por mês. Entram no lucro líquido do relatório.` : "";
+      <button type="button" class="icon-btn" data-ccdel aria-label="Remover">Remover</button></div>`).join("") || `<small style="color:var(--muted)">Nenhuma despesa fixa cadastrada ainda. Toque em “+ Cadastrar despesa fixa”.</small>`;
+  const tf=c.fixed.reduce((s2,x)=>s2+num(x.amount),0); const nf=c.fixed.filter(x=>String(x.name||"").trim()||num(x.amount)).length; $("#ccCount").textContent = tf ? brl(tf) : (nf? `${nf}` : "");
+  $("#ccTotal").textContent = tf ? `Total: ${brl(tf)} por mês, descontado do lucro no relatório.` : "";
 }
 ["#ccFixed"].forEach(id=>{
   $(id).addEventListener("input",e=>{ const row=e.target.closest("[data-cc]"); if(!row||!e.target.dataset.k) return; const c=ccData(); c[row.dataset.cc][+row.dataset.i][e.target.dataset.k]=e.target.value; saveCompany();
-    if(row.dataset.cc==="fixed"){ const tf=c.fixed.reduce((s2,x)=>s2+num(x.amount),0); $("#ccTotal").textContent = tf ? `Custos fixos: ${brl(tf)} por mês. Entram no lucro líquido do relatório.` : ""; } });
+    if(row.dataset.cc==="fixed"){ const tf=c.fixed.reduce((s2,x)=>s2+num(x.amount),0); $("#ccTotal").textContent = tf ? `Total: ${brl(tf)} por mês, descontado do lucro no relatório.` : ""; } });
   $(id).addEventListener("click",e=>{ if(!e.target.closest("[data-ccdel]")) return; const row=e.target.closest("[data-cc]"); const c=ccData(); c[row.dataset.cc].splice(+row.dataset.i,1); saveCompany(); renderCostCenter(); });
 });
 $("#ccPerPiece").addEventListener("input",e=>{ ccData().perPiece=e.target.value; saveCompany(); });
