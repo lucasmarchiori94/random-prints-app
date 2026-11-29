@@ -371,6 +371,9 @@ body.typing .bar, body.typing .fab, body.typing .nav{display:none!important}
 /* custos e lucro */
 .costs{display:flex;flex-direction:column;gap:8px}
 .crow{display:grid;grid-template-columns:1fr 110px auto;gap:8px;align-items:center}
+.xprop{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-top:-2px}
+.xprop input{width:18px;height:18px;padding:0;accent-color:var(--accent)}
+.xprop b{color:var(--ink);font-variant-numeric:tabular-nums}
 .crow input{padding:9px 10px}
 .pl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 @media (min-width:560px){.pl{grid-template-columns:repeat(4,1fr)}}
@@ -928,7 +931,7 @@ function costOf(r){
   const pieces=(r.items||[]).reduce((s,it)=> s + Math.max(0,num(it.qty)), 0);
   const pieces3d=(r.items||[]).reduce((s,it)=> s + (is3d(it)?Math.max(0,num(it.qty)):0), 0);
   const supplies=(pieces-pieces3d)*perPieceCost() + pieces3d*p3dCfg().supplies;
-  const extra=(r.extraCosts||[]).reduce((s,x)=> s + num(x.amount), 0);
+  const extra=(r.extraCosts||[]).reduce((s,x)=> s + extraValue(r,x), 0);
   const total=calc(r).total, cost=items+supplies+extra, profit=total-cost;
   const missing=(r.items||[]).filter(it=> num(it.qty)>0 && !(num(it.cost)>0)).length;
   return {items, supplies, pieces, pieces3d, extra, cost, profit, margin: total? profit/total : 0, missing};
@@ -2010,8 +2013,17 @@ document.addEventListener("rpback",()=>{
 function costsCfg(){ const c=(company().costs)||{}; return {items:Array.isArray(c.items)?c.items:[], fixed:Array.isArray(c.fixed)?c.fixed:[]}; }
 function catalogCost(name){ const f=catalogFind(name); return f && num(f.cost)>0 ? num(f.cost) : ""; }
 function marginClass(m, base){ if(base===0) return ""; return m>=0.3?"good":m>=0.15?"mid":"bad"; }
+/* custos extras proporcionais à estampa (ex.: moto Uber que trouxe a folha de DTF) */
+function isPropExtra(x){ return x.prop===undefined ? /moto|uber|motoboy|frete da folha|entrega da folha/i.test(String(x.desc||"")) : !!x.prop; }
+function sheetArea(mat){ const w=num(mat.width), l=num(mat.length); return w * (l>0 && l<=10 ? l*100 : l); }
+function orderPrintShare(r){ let sh=0; (r.items||[]).forEach(it=>{ if(!it.print||is3d(it)) return; const a=printArea(it); if(!a) return; const sa=sheetArea(matById(it.print.mat||defMatId())); if(sa>0) sh+=a*Math.max(0,num(it.qty))/sa; }); return Math.min(1,sh); }
+function extraValue(r,x){ const v=num(x.amount); return isPropExtra(x) ? v*orderPrintShare(r) : v; }
+function hasPropExtra(r){ return (r.extraCosts||[]).some(x=>isPropExtra(x) && num(x.amount)>0); }
+function updateXv(){ if(!cur) return; const sh=orderPrintShare(cur);
+  document.querySelectorAll("#extraCosts [data-xi]").forEach(row=>{ const x=cur.extraCosts[+row.dataset.xi]; const b=row.querySelector("[data-xv]"); if(!x||!b) return;
+    b.textContent = isPropExtra(x) ? (sh>0 ? `= ${brl(extraValue(cur,x))} (${(sh*100).toLocaleString("pt-BR",{maximumFractionDigits:1})}% da folha)` : "= R$ 0,00 · preencha o tamanho da estampa nos itens") : ""; }); }
 function renderPL(){
-  if(!cur) return;
+  if(!cur) return; updateXv();
   const c=calc(cur), k=costOf(cur);
   $("#plBox").innerHTML = `<div><small>Receita</small><strong>${brl(c.total)}</strong></div>
     <div><small>Custos</small><strong>${brl(k.cost)}</strong></div>
@@ -2023,13 +2035,17 @@ function renderPL(){
 function renderCosts(){
   if(!Array.isArray(cur.extraCosts)) cur.extraCosts=[];
   $("#extraCosts").innerHTML = cur.extraCosts.map((x,i)=>`<div class="crow" data-xi="${i}">
-      <input id="xd_${esc(x.id)}" data-x="desc" value="${esc(x.desc||"")}" placeholder="Ex.: Motoboy" aria-label="Descrição do custo">
+      <input id="xd_${esc(x.id)}" data-x="desc" value="${esc(x.desc||"")}" placeholder="Ex.: Moto Uber da folha" aria-label="Descrição do custo">
       <input id="xa_${esc(x.id)}" data-x="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.amount??"")}" placeholder="R$" aria-label="Valor do custo">
-      <button type="button" class="icon-btn" data-xdel aria-label="Remover custo">Remover</button></div>`).join("");
+      <button type="button" class="icon-btn" data-xdel aria-label="Remover custo">Remover</button>
+      <label class="xprop"><input type="checkbox" data-xprop ${isPropExtra(x)?"checked":""}> <span>Proporcional ao tamanho da estampa na folha</span> <b data-xv></b></label></div>`).join("");
+  updateXv();
   renderPL();
 }
 $("#addExtra").addEventListener("click",()=>{ cur.extraCosts=cur.extraCosts||[]; cur.extraCosts.push({id:uid(), desc:"", amount:""}); renderCosts(); touch(); const l=$("#extraCosts .crow:last-child input"); if(l) l.focus(); });
-$("#extraCosts").addEventListener("input",e=>{ const row=e.target.closest("[data-xi]"); if(!row||!e.target.dataset.x) return; cur.extraCosts[+row.dataset.xi][e.target.dataset.x]=e.target.value; touch(); });
+$("#extraCosts").addEventListener("input",e=>{ const row=e.target.closest("[data-xi]"); if(!row) return; const x=cur.extraCosts[+row.dataset.xi];
+  if(e.target.dataset.xprop!==undefined){ x.prop=e.target.checked; } else if(e.target.dataset.x){ x[e.target.dataset.x]=e.target.value; if(e.target.dataset.x==="desc" && x.prop===undefined){ const cb=row.querySelector("[data-xprop]"); if(cb) cb.checked=isPropExtra(x); } } else return;
+  refreshPrintCosts(); touch(); });
 $("#extraCosts").addEventListener("click",e=>{ if(!e.target.closest("[data-xdel]")) return; const row=e.target.closest("[data-xi]"); cur.extraCosts.splice(+row.dataset.xi,1); renderCosts(); touch(); });
 
 /* centro de custos (Ajustes) */
@@ -2237,14 +2253,14 @@ function tierLabel(mat, t){ const ts=sortedTiers(mat); const nx=ts[t.idx+1]; ret
 function printUnitCost(it, r){
   if(!it.print) return 0; const a=printArea(it); if(!a) return 0;
   const mat=matById(it.print.mat||defMatId()), t=tierFor(mat, metersFor(r, mat)); if(!t) return 0;
-  return a/(Math.max(1,num(mat.width))*100)*t.price + printFreight(it);
+  return a/(Math.max(1,num(mat.width))*100)*t.price + printFreight(it, r);
 }
 function recalcPrints(r){
   (r.items||[]).forEach(it=>{ if(!usesCalc(it)) return; if(is3d(it)){ it.cost=Math.round(p3dCost(it).unit*100)/100; return; } const pc=Math.round(printUnitCost(it,r)*100)/100; it.printCost=pc; it.cost=Math.round((num(it.blankCost)+pc)*100)/100; });
 }
 /* frete (motoboy/Uber) da folha, rateado pela área que a estampa ocupa na folha */
 function matFreight(m){ if(m.freight===undefined || m.freight===null) return m.id===printCfg().materials[0].id ? 17 : 0; return num(m.freight); }
-function printFreight(it){ if(!it.print) return 0; const a=printArea(it); if(!a) return 0; const mat=matById(it.print.mat||defMatId()), sheet=num(mat.width)*num(mat.length), f=matFreight(mat); return sheet>0&&f>0 ? a/sheet*f : 0; }
+function printFreight(it, r){ if(!it.print) return 0; if(r && hasPropExtra(r)) return 0; const a=printArea(it); if(!a) return 0; const mat=matById(it.print.mat||defMatId()), sheet=sheetArea(mat), f=matFreight(mat); return sheet>0&&f>0 ? a/sheet*f : 0; }
 function printSummary(it, r){
   if(!it.print || !printArea(it)) return "";
   const mat=matById(it.print.mat||defMatId()), m=metersFor(r,mat), t=tierFor(mat,m), a=printArea(it), sheet=num(mat.width)*num(mat.length);
@@ -2253,7 +2269,7 @@ function printSummary(it, r){
   return `<div class="pc-res"><span class="big">${brl(unit)}</span> de estampa por peça<br>
     ${a.toLocaleString("pt-BR",{maximumFractionDigits:1})} cm² = ${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% da folha de ${num(mat.width)}×${num(mat.length)} cm<br>
     ${esc(mat.name)} neste pedido: <b>${m.toLocaleString("pt-BR",{maximumFractionDigits:2})} m</b> → ${brl(t.price)}/m (${t.fixed?"faixa fixa":tierLabel(mat,t)})<br>
-    ${printFreight(it)>0?`Impressão ${brl(unit-printFreight(it))} + frete ${brl(printFreight(it))} (${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% de ${brl(matFreight(mat))} da entrega da folha)<br>`:""}
+    ${printFreight(it,r)>0?`Impressão ${brl(unit-printFreight(it,r))} + frete ${brl(printFreight(it,r))} (${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% de ${brl(matFreight(mat))} da entrega da folha)<br>`:""}
     ${num(it.qty)||0} peças: <b>${brl(unit*(num(it.qty)||0))}</b> de estampa</div>`;
 }
 function printCalcHTML(it){
