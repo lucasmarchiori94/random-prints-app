@@ -584,7 +584,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     </section>
     <section class="card" id="sellerCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="m12 14.5-1.2 2.5L12 20l1.2-3z"/></svg></span>Vendedores</h2><small id="sellerCount"></small></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">Cada orçamento e pedido guarda quem fez a venda, e o relatório mostra quanto cada vendedor vendeu. Escolha quem usa este aparelho: os novos orçamentos já saem com esse nome.</p>
+      <p style="margin:0;color:var(--muted);font-size:14px">Cadastre aqui a equipe uma vez: no orçamento é só escolher o vendedor na lista. Escolha também quem usa este aparelho: os novos orçamentos já saem com esse nome.</p>
       <label class="f"><span>Quem usa este aparelho</span><select id="sellerDevice"></select></label>
       <div class="sublbl" style="margin:0">Equipe</div>
       <div class="costs" id="sellerList2"></div>
@@ -721,7 +721,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
         <label class="f"><span id="lblDate">Data de emissão</span><input id="q_date" data-q="date" type="date"></label>
         <label class="f" id="validWrap"><span>Validade (dias)</span><input id="q_valid" data-q="validDays" type="number" min="1" step="1" inputmode="numeric"></label>
         <label class="f"><span>Data de entrega</span><input id="q_delivery" data-q="deliveryDate" type="date"></label>
-        <label class="f full"><span>Vendedor</span><input id="q_seller" data-q="seller" list="sellerList" autocomplete="off" placeholder="Quem fez a venda"><datalist id="sellerList"></datalist></label>
+        <label class="f full"><span>Vendedor</span><select id="q_seller" data-q="seller"></select></label>
       </div>
     </section>
 
@@ -1177,7 +1177,7 @@ $("#newQuote").addEventListener("click",()=>{
 /* ================= Empresa ================= */
 let coEdit=null, coTimer=null;
 function renderCompany(){
-  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.sellers = clone(company().sellers||[]); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
+  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.sellers = clone(sellerArr(company())); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
   $("#storeNote").textContent = repo.mode==="db"
@@ -2287,12 +2287,16 @@ function refreshPrintCosts(){
 }
 
 /* ================= Vendedores ================= */
-function sellers(src){ const c=src||company(); return (Array.isArray(c.sellers)?c.sellers:[]).filter(x=>String(x.name||"").trim()); }
-function deviceSeller(){ const v=ls.get("rp_seller_device"), l=sellers(); if(v==="") return ""; if(v && l.some(x=>x.name===v)) return v; return l.length===1 ? l[0].name : ""; }
-function renderSellerOpts(){ const used=new Set(sellers().map(x=>x.name.trim()));
-  [...data.quote.values(),...data.order.values()].forEach(r=>{ const n=String(r.seller||"").trim(); if(n) used.add(n); });
-  $("#sellerList").innerHTML=[...used].map(n=>`<option value="${esc(n)}">`).join(""); }
-function selData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.sellers)) coEdit.sellers=clone(company().sellers||[]); return coEdit.sellers; }
+const DEFAULT_SELLERS=[{id:"s-lucas", name:"Lucas"}];
+function sellerArr(c){ return Array.isArray(c.sellers) ? c.sellers : DEFAULT_SELLERS; }
+function sellers(src){ const c=src||company(); return sellerArr(c).filter(x=>String(x.name||"").trim()); }
+function deviceSeller(){ const v=ls.get("rp_seller_device"), l=sellers(); if(v==="") return ""; if(v && l.some(x=>x.name===v)) return v; return (v===null && l[0]) ? l[0].name : ""; }
+function renderSellerOpts(){
+  const el=$("#q_seller"); if(!el||!cur) return; const names=sellers().map(x=>x.name.trim()), v=String(cur.seller||"").trim();
+  if(v && !names.includes(v)) names.push(v);
+  el.innerHTML = (names.length ? `<option value="">— escolha o vendedor</option>` : `<option value="">Cadastre em Ajustes → Vendedores</option>`) + names.map(n=>`<option ${n===v?"selected":""}>${esc(n)}</option>`).join("");
+  el.value=v; }
+function selData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.sellers)) coEdit.sellers=clone(sellerArr(company())); return coEdit.sellers; }
 function renderSellers(){
   const l=selData(), named=l.filter(x=>String(x.name||"").trim()), dv=deviceSeller();
   $("#sellerCount").textContent = named.length ? `${named.length} vendedor${named.length>1?"es":""}` : "";
