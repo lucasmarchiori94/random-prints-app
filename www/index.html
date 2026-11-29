@@ -2184,11 +2184,14 @@ function tierLabel(mat, t){ const ts=sortedTiers(mat); const nx=ts[t.idx+1]; ret
 function printUnitCost(it, r){
   if(!it.print) return 0; const a=printArea(it); if(!a) return 0;
   const mat=matById(it.print.mat||defMatId()), t=tierFor(mat, metersFor(r, mat)); if(!t) return 0;
-  return a/(Math.max(1,num(mat.width))*100)*t.price;
+  return a/(Math.max(1,num(mat.width))*100)*t.price + printFreight(it);
 }
 function recalcPrints(r){
   (r.items||[]).forEach(it=>{ if(!usesCalc(it)) return; if(is3d(it)){ it.cost=Math.round(p3dCost(it).unit*100)/100; return; } const pc=Math.round(printUnitCost(it,r)*100)/100; it.printCost=pc; it.cost=Math.round((num(it.blankCost)+pc)*100)/100; });
 }
+/* frete (motoboy/Uber) da folha, rateado pela área que a estampa ocupa na folha */
+function matFreight(m){ if(m.freight===undefined || m.freight===null) return m.id===printCfg().materials[0].id ? 17 : 0; return num(m.freight); }
+function printFreight(it){ if(!it.print) return 0; const a=printArea(it); if(!a) return 0; const mat=matById(it.print.mat||defMatId()), sheet=num(mat.width)*num(mat.length), f=matFreight(mat); return sheet>0&&f>0 ? a/sheet*f : 0; }
 function printSummary(it, r){
   if(!it.print || !printArea(it)) return "";
   const mat=matById(it.print.mat||defMatId()), m=metersFor(r,mat), t=tierFor(mat,m), a=printArea(it), sheet=num(mat.width)*num(mat.length);
@@ -2197,6 +2200,7 @@ function printSummary(it, r){
   return `<div class="pc-res"><span class="big">${brl(unit)}</span> de estampa por peça<br>
     ${a.toLocaleString("pt-BR",{maximumFractionDigits:1})} cm² = ${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% da folha de ${num(mat.width)}×${num(mat.length)} cm<br>
     ${esc(mat.name)} neste pedido: <b>${m.toLocaleString("pt-BR",{maximumFractionDigits:2})} m</b> → ${brl(t.price)}/m (${t.fixed?"faixa fixa":tierLabel(mat,t)})<br>
+    ${printFreight(it)>0?`Impressão ${brl(unit-printFreight(it))} + frete ${brl(printFreight(it))} (${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% de ${brl(matFreight(mat))} da entrega da folha)<br>`:""}
     ${num(it.qty)||0} peças: <b>${brl(unit*(num(it.qty)||0))}</b> de estampa</div>`;
 }
 function printCalcHTML(it){
@@ -2316,7 +2320,9 @@ function renderPrintCfg(){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:12px;letter-spacing:.06em;color:var(--accent2)">MATERIAL ${mi+1}</b>${c.materials.length>1?`<button type="button" class="icon-btn" data-mdel>Apagar</button>`:""}</div>
       <div class="grid"><label class="f full"><span>Nome</span><input data-mk="name" value="${esc(m.name||"")}" placeholder="Ex.: DTF"></label>
         <label class="f"><span>Largura da folha (cm)</span><input data-mk="width" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(m.width??"")}"></label>
-        <label class="f"><span>Comprimento da folha (cm)</span><input data-mk="length" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(m.length??"")}"></label></div>
+        <label class="f"><span>Comprimento da folha (cm)</span><input data-mk="length" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(m.length??"")}"></label>
+        <label class="f full"><span>Frete para receber a folha (motoboy/Uber, R$)</span><input data-mk="freight" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(matFreight(m))}" placeholder="0,00"></label></div>
+      <small style="color:var(--muted);margin-top:-4px">O frete é dividido pelo tamanho da estampa: uma estampa que ocupa 2% da folha leva 2% do frete.</small>
       <div class="sublbl" style="margin:0">Preço por metro (faixas de quantidade)</div>
       ${(m.tiers||[]).map((t,ti)=>`<div class="tier" data-ti="${ti}"><span>${ti===0?"De":"A partir de"}</span><input data-tk="min" type="number" min="0" step="1" inputmode="decimal" value="${esc(t.min??0)}" ${ti===0?"readonly":""} aria-label="Metros mínimos"><span>m: R$</span><input data-tk="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(t.price??"")}" placeholder="${ti===0?"50,00":"Preço menor"}" aria-label="Preço por metro"><button type="button" class="icon-btn" data-tdel ${ti===0?"hidden":""} aria-label="Remover faixa">✕</button></div>`).join("")}
       <button type="button" class="linkbtn" data-tadd style="align-self:flex-start">+ Outra faixa de preço</button>
