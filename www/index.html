@@ -582,6 +582,15 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
         <label class="f full"><span>Chave Pix</span><input id="co_pix" data-co="pix"></label>
       </div>
     </section>
+    <section class="card" id="sellerCard">
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="m12 14.5-1.2 2.5L12 20l1.2-3z"/></svg></span>Vendedores</h2><small id="sellerCount"></small></div>
+      <p style="margin:0;color:var(--muted);font-size:14px">Cada orçamento e pedido guarda quem fez a venda, e o relatório mostra quanto cada vendedor vendeu. Escolha quem usa este aparelho: os novos orçamentos já saem com esse nome.</p>
+      <label class="f"><span>Quem usa este aparelho</span><select id="sellerDevice"></select></label>
+      <div class="sublbl" style="margin:0">Equipe</div>
+      <div class="costs" id="sellerList2"></div>
+      <button class="linkbtn" id="sellerAdd" type="button" style="align-self:flex-start">+ Cadastrar vendedor</button>
+    </section>
+
     <section class="card" id="cliCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg></span>Clientes</h2><small id="cliCount"></small></div>
       <p style="margin:0;color:var(--muted);font-size:14px">Todo cliente de um orçamento ou pedido fica cadastrado aqui sozinho. No orçamento, comece a digitar o nome (ou o telefone) e escolha o cliente: nome completo, telefone e empresa já vêm preenchidos.</p>
@@ -693,6 +702,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg></span>Produtos mais vendidos</h2></div><div id="repProducts"></div></section>
     <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4l6 6-8.5 8.5a3 3 0 0 1-4.2 0L6 17.2a3 3 0 0 1 0-4.2z"/><path d="M5 19c-1 0-2 .5-2 2h3"/></svg></span>Por técnica</h2></div><div id="repTechs"></div></section>
     <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></span>Melhores clientes</h2></div><div id="repClients"></div></section>
+    <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="m12 14.5-1.2 2.5L12 20l1.2-3z"/></svg></span>Por vendedor</h2></div><div id="repSellers"></div></section>
     <section class="card"><div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></span>Pedidos do período</h2><small id="repCount"></small></div><div class="tablewrap" id="repTable"></div></section>
   </div>
 
@@ -711,6 +721,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
         <label class="f"><span id="lblDate">Data de emissão</span><input id="q_date" data-q="date" type="date"></label>
         <label class="f" id="validWrap"><span>Validade (dias)</span><input id="q_valid" data-q="validDays" type="number" min="1" step="1" inputmode="numeric"></label>
         <label class="f"><span>Data de entrega</span><input id="q_delivery" data-q="deliveryDate" type="date"></label>
+        <label class="f full"><span>Vendedor</span><input id="q_seller" data-q="seller" list="sellerList" autocomplete="off" placeholder="Quem fez a venda"><datalist id="sellerList"></datalist></label>
       </div>
     </section>
 
@@ -1044,7 +1055,7 @@ function render(){
   $("#topTitle").textContent = ({quote:"Orçamentos",order:"Pedidos",report:"Relatórios",company:"Ajustes"})[ui.tab];
   $("#saveState").textContent = repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
   renderCounts(); renderBrand();
-  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderClients(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
+  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderSellers(); renderClients(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
   else renderEditor();
 }
 document.querySelectorAll(".tab").forEach(b=> b.addEventListener("click",()=>{ ui.tab=b.dataset.tab; ui.filter="all"; ui.payf="all"; ui.search=""; $("#search").value=""; render(); window.scrollTo({top:0}); }));
@@ -1128,7 +1139,7 @@ function renderList(){
       Object.entries(PAYF).map(([kk,x])=>`<button type="button" class="chip st s-${kk==="due"?"orange":PAY[kk].c}" data-pf="${kk}" aria-pressed="${ui.payf===kk}">${x.l} <span class="n">${all.filter(x.f).length}</span></button>`).join("")}</div></div>`;
   }
   const q=ui.search.trim().toLowerCase();
-  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(SPECIAL[ui.filter]&&SPECIAL[ui.filter].f(r))) && payOk(r) && (!q || [r.clientName,r.clientEvent,pad(r.number)].join(" ").toLowerCase().includes(q)));
+  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(SPECIAL[ui.filter]&&SPECIAL[ui.filter].f(r))) && payOk(r) && (!q || [r.clientName,r.clientEvent,r.seller,pad(r.number)].join(" ").toLowerCase().includes(q)));
   if(SPECIAL[ui.filter]&&SPECIAL[ui.filter].byExp) rows.sort((a,b)=> expiresOn(a)<expiresOn(b)?-1:1);
   if(SPECIAL[ui.filter]&&SPECIAL[ui.filter].byDelivery) rows.sort((a,b)=> a.deliveryDate<b.deliveryDate?-1:a.deliveryDate>b.deliveryDate?1:0);
   const box=$("#list");
@@ -1157,7 +1168,7 @@ $("#kpis").addEventListener("click",kpiFilter); $("#kpis").addEventListener("key
 $("#search").addEventListener("input",e=>{ ui.search=e.target.value; renderList(); });
 $("#list").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b) openRecord(ui.tab, b.dataset.open); });
 $("#newQuote").addEventListener("click",()=>{
-  cur = {id:uid(), kind:"quote", number:nextNumber("quote"), date:today(), deliveryDate:"", validDays:7, clientName:"", clientPhone:"", clientEvent:"", items:[],
+  cur = {id:uid(), kind:"quote", number:nextNumber("quote"), date:today(), deliveryDate:"", validDays:7, clientName:"", clientPhone:"", clientEvent:"", seller:deviceSeller(), items:[],
     discount:0, discountType:"pct", shipping:0, deposit:50, leadTime:"7 dias úteis", payment:"Pix", notes:"", status:"rascunho", createdAt:Date.now(), updatedAt:Date.now()};
   curIsNew=true; ui.kind="quote"; ui.view="edit"; setSaved(""); render(); window.scrollTo({top:0});
   setTimeout(()=>$("#cl_name").focus(),50);
@@ -1166,7 +1177,7 @@ $("#newQuote").addEventListener("click",()=>{
 /* ================= Empresa ================= */
 let coEdit=null, coTimer=null;
 function renderCompany(){
-  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
+  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.sellers = clone(company().sellers||[]); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
   $("#storeNote").textContent = repo.mode==="db"
@@ -1201,7 +1212,7 @@ function renderEditor(){
   $("#delBtn").textContent = `Excluir ${NAMES[k].lower}`;
   $("#delConfirm").hidden=true; $("#delBtn").hidden=false;
   document.querySelectorAll("[data-q]").forEach(el=> el.value = cur[el.dataset.q] ?? "");
-  renderCliLists(); { const h=$("#cliHint"); if(h) h.hidden=true; }
+  renderCliLists(); renderSellerOpts(); { const h=$("#cliHint"); if(h) h.hidden=true; }
   if(!Array.isArray(cur.mockups)) cur.mockups=[];
   recalcPrints(cur);
   renderQuickAdd(); renderItems(); renderMockups(); renderStatus(); renderTotals(); renderDoc(); renderCosts();
@@ -1466,7 +1477,7 @@ function docHTML(r, kind){
     <div class="info">${info}</div>
     <div class="to">
       <div><div class="lbl">Cliente</div><div class="who">${esc(r.clientName||"—")}</div>${r.clientPhone?`<div>${esc(r.clientPhone)}</div>`:""}</div>
-      <div><div class="lbl">Empresa / evento</div><div>${esc(r.clientEvent||"—")}</div></div>
+      <div><div class="lbl">Empresa / evento</div><div>${esc(r.clientEvent||"—")}</div>${r.seller?`<div class="lbl" style="margin-top:8px">Vendedor</div><div>${esc(r.seller)}</div>`:""}</div>
     </div>
     <table><thead><tr><th style="width:34px">#</th><th>Produto</th><th class="n">Qtd.</th><th class="n">Unitário</th><th class="n">Total</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="sum">
@@ -1756,7 +1767,7 @@ function repData(){
   const quotes=[...data.quote.values()].filter(r=>r.date>=from && r.date<=to);
   const approved=quotes.filter(r=>r.status==="aprovado").length;
   let revenue=0, units=0, deposits=0, delivered=0, recv=0, dueAmt=0, costSum=0, missingCost=0;
-  const prods=new Map(), techs=new Map(), clients=new Map();
+  const prods=new Map(), techs=new Map(), clients=new Map(), sellers=new Map();
   for(const r of orders){
     const c=calc(r); revenue+=c.total; deposits+=c.dep; if(r.status==="entregue"||r.status==="apagar") delivered++; recv+=received(r); dueAmt+=dueOf(r); const co_=costOf(r); costSum+=co_.cost; if(co_.missing) missingCost++;
     const f = c.sub ? (c.sub-c.disc)/c.sub : 1;
@@ -1767,6 +1778,8 @@ function repData(){
       const tn=it.tech||"Sem técnica", tk=tn.toLowerCase();
       const tt=techs.get(tk)||{name:tn, units:0, revenue:0}; tt.units+=q; tt.revenue+=v; techs.set(tk,tt);
     }
+    const sn=String(r.seller||"").trim()||"Sem vendedor", sk=sn.toLowerCase(), k2=costOf(r);
+    const sl=sellers.get(sk)||{name:sn, n:0, revenue:0, profit:0}; sl.n++; sl.revenue+=c.total; sl.profit+=k2.profit; sellers.set(sk,sl);
     const cn=String(r.clientName||"Sem nome").trim(), ck=cn.toLowerCase();
     const cl=clients.get(ck)||{name:cn, n:0, revenue:0}; cl.n++; cl.revenue+=c.total; clients.set(ck,cl);
   }
@@ -1784,7 +1797,7 @@ function repData(){
   return {from,to,orders,cancelled,quotes,approved,revenue,units,deposits,delivered,recv,dueAmt,costSum,missingCost,profit,margin:revenue?profit/revenue:0,fixed,fixedMonthly,fixedList,months,net,netMargin:revenue?net/revenue:0,
     avg: orders.length? revenue/orders.length : 0,
     conv: quotes.length? approved/quotes.length : null,
-    products:[...prods.values()].sort(sortRev), techs:[...techs.values()].sort(sortRev), clients:[...clients.values()].sort(sortRev),
+    products:[...prods.values()].sort(sortRev), techs:[...techs.values()].sort(sortRev), clients:[...clients.values()].sort(sortRev), sellers:[...sellers.values()].sort(sortRev),
     buckets, byDay};
 }
 function niceMax(v){ if(v<=0) return 100; const e=Math.pow(10,Math.floor(Math.log10(v))), n=v/e; return (n<=1?1:n<=2?2:n<=2.5?2.5:n<=5?5:10)*e; }
@@ -1845,6 +1858,7 @@ function renderReport(){
   $("#repProducts").innerHTML = hbarsHTML(d.products,{limit:6, sub:r=>`${r.units.toLocaleString("pt-BR")} un.`});
   $("#repTechs").innerHTML = hbarsHTML(d.techs,{limit:5, sub:r=>`${r.units.toLocaleString("pt-BR")} un.`});
   $("#repClients").innerHTML = hbarsHTML(d.clients,{limit:5, sub:r=>`${r.n} ${r.n===1?"pedido":"pedidos"}`});
+  $("#repSellers").innerHTML = hbarsHTML(d.sellers,{limit:8, sub:r=>`${r.n} ${r.n===1?"pedido":"pedidos"} · lucro ${brl(r.profit)}`});
   $("#repCount").textContent = `${d.orders.length} ${d.orders.length===1?"pedido":"pedidos"}${d.cancelled?` · ${d.cancelled} cancelado${d.cancelled>1?"s":""} fora da conta`:""}`;
   $("#repTable").innerHTML = d.orders.length ? `<table class="rt"><thead><tr><th>Nº</th><th>Data</th><th>Cliente</th><th class="hide-sm">Status</th><th class="n">Total</th></tr></thead><tbody>
     ${d.orders.slice().reverse().map(r=>{ const s=STATUS.order[r.status]||{l:r.status,c:"gray"};
@@ -1878,6 +1892,7 @@ function repDocPages(d){
       <div class="rsec"><div class="lbl">Produtos mais vendidos</div>${d.products.length?tbl(top(d.products,8),[{h:"Produto",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}</div>
       <div class="rsec"><div class="lbl">Melhores clientes</div>${d.clients.length?tbl(top(d.clients,8),[{h:"Cliente",v:r=>esc(r.name)},{h:"Pedidos",n:1,v:r=>r.n},{h:"Valor",n:1,v:r=>brl(r.revenue)}]):`<p class="rnone">—</p>`}</div>
     </div>
+    <div class="rsec"><div class="lbl">Por vendedor</div>${d.sellers.length?tbl(d.sellers,[{h:"Vendedor",v:r=>esc(r.name)},{h:"Pedidos",n:1,v:r=>r.n},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"Lucro",n:1,v:r=>brl(r.profit)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}</div>
     <div class="rsec"><div class="lbl">Por técnica / material</div>${d.techs.length?tbl(d.techs,[{h:"Técnica / material",v:r=>esc(r.name)},{h:"Qtd.",n:1,v:r=>r.units.toLocaleString("pt-BR")},{h:"Valor",n:1,v:r=>brl(r.revenue)},{h:"%",n:1,v:r=>Math.round(r.revenue/tot*100)+"%"}]):`<p class="rnone">—</p>`}
       <p class="rnote">Valores por produto e técnica já com o desconto proporcional de cada pedido, sem frete.</p></div>`;
   const ordCols=[{h:"Nº",v:r=>pad(r.number)},{h:"Data",v:r=>fmtDate(r.date)},{h:"Cliente",v:r=>esc(r.clientName||"—")},{h:"Status",v:r=>(STATUS.order[r.status]||{l:r.status}).l},{h:"Entrega",v:r=>fmtDate(r.deliveryDate)},{h:"Peças",n:1,v:r=>(r.items||[]).reduce((s,it)=>s+num(it.qty),0)},{h:"Total",n:1,v:r=>brl(calc(r).total)}];
@@ -1914,12 +1929,12 @@ $("#repCsv").addEventListener("click",async()=>{
   const d=repData(); if(!d.orders.length){ toast("Nenhum pedido no período para exportar."); return; }
   const q=v=>{ const s=String(v??""); return /[;"\n]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s; };
   const n2=v=>(Number(v)||0).toFixed(2).replace(".",",");
-  const rows=[["Pedido","Data","Cliente","Telefone","Empresa/evento","Status","Itens","Peças","Subtotal","Desconto","Frete","Total","Sinal","Entrega","Orçamento","Pagamento","Recebido","A receber","Custo","Lucro"]];
+  const rows=[["Pedido","Data","Cliente","Telefone","Empresa/evento","Vendedor","Status","Itens","Peças","Subtotal","Desconto","Frete","Total","Sinal","Entrega","Orçamento","Pagamento","Recebido","A receber","Custo","Lucro"]];
   for(const r of d.orders){ const c=calc(r);
-    rows.push([pad(r.number), fmtDate(r.date), r.clientName||"", r.clientPhone||"", r.clientEvent||"", (STATUS.order[r.status]||{l:r.status}).l,
+    rows.push([pad(r.number), fmtDate(r.date), r.clientName||"", r.clientPhone||"", r.clientEvent||"", r.seller||"", (STATUS.order[r.status]||{l:r.status}).l,
       (r.items||[]).map(it=>`${num(it.qty)}x ${it.product||"Item"}${it.tech?` (${it.tech})`:""}`).join(" | "),
       (r.items||[]).reduce((s,it)=>s+num(it.qty),0), n2(c.sub), n2(c.disc), n2(c.ship), n2(c.total), n2(c.dep), r.deliveryDate?fmtDate(r.deliveryDate):"", r.quoteNumber?pad(r.quoteNumber):"", (PAY[r.pay]||PAY.nenhum).l, n2(received(r)), n2(dueOf(r)), n2(costOf(r).cost), n2(costOf(r).profit)]); }
-  rows.push(["","","","","","","Total do período","","","","",n2(d.revenue),"","","","",n2(d.recv),n2(d.dueAmt),n2(d.costSum),n2(d.profit)]);
+  rows.push(["","","","","","","","Total do período","","","","",n2(d.revenue),"","","","",n2(d.recv),n2(d.dueAmt),n2(d.costSum),n2(d.profit)]);
   rows.push([]); rows.push(["Resumo do período"]);
   rows.push(["Faturamento", n2(d.revenue)]); rows.push(["Custos dos pedidos", n2(d.costSum)]); rows.push(["Lucro bruto", n2(d.profit)]);
   d.fixedList.forEach(x=> rows.push([`Custo fixo: ${x.name}`, n2(x.period), `(${n2(x.monthly)} por mês)`]));
@@ -2170,7 +2185,7 @@ function openViewer(t){
   const d=(STATUS[k]||{})[r.status]||{l:r.status||"—",c:"gray"}, pz=PAY[r.pay];
   $("#vwPills").innerHTML=`<span class="pill s-${d.c}">${d.l}</span>${k==="order"&&pz?`<span class="pill s-${pz.c}">${pz.l}</span>`:""}`;
   const c=calc(r), co=costOf(r);
-  const rows=[["Cliente",esc(r.clientName||"—")],["Telefone",esc(r.clientPhone||"—")],["Empresa/evento",esc(r.clientEvent||"—")],
+  const rows=[["Cliente",esc(r.clientName||"—")],["Telefone",esc(r.clientPhone||"—")],["Empresa/evento",esc(r.clientEvent||"—")],["Vendedor",esc(r.seller||"—")],
     [k==="order"?"Data do pedido":"Emissão",fmtDate(r.date)],["Entrega",fmtDate(r.deliveryDate)],
     ["Itens",(r.items||[]).map(it=>`${num(it.qty)}× ${esc(it.product||"Item")}`).join(", ")||"—"],["Total",brl(c.total)],
     ["Custo / lucro",`${brl(co.cost)} / ${brl(co.profit)}`],["Excluído em",new Date(t.deletedAt||Date.now()).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})]];
@@ -2270,6 +2285,28 @@ function refreshPrintCosts(){
     const ps=row.querySelector("[data-psum]"); if(ps) ps.textContent = printArea(it) ? brl(printUnitCost(it,cur))+"/peça" : "";
   });
 }
+
+/* ================= Vendedores ================= */
+function sellers(src){ const c=src||company(); return (Array.isArray(c.sellers)?c.sellers:[]).filter(x=>String(x.name||"").trim()); }
+function deviceSeller(){ const v=ls.get("rp_seller_device"), l=sellers(); if(v==="") return ""; if(v && l.some(x=>x.name===v)) return v; return l.length===1 ? l[0].name : ""; }
+function renderSellerOpts(){ const used=new Set(sellers().map(x=>x.name.trim()));
+  [...data.quote.values(),...data.order.values()].forEach(r=>{ const n=String(r.seller||"").trim(); if(n) used.add(n); });
+  $("#sellerList").innerHTML=[...used].map(n=>`<option value="${esc(n)}">`).join(""); }
+function selData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.sellers)) coEdit.sellers=clone(company().sellers||[]); return coEdit.sellers; }
+function renderSellers(){
+  const l=selData(), named=l.filter(x=>String(x.name||"").trim()), dv=deviceSeller();
+  $("#sellerCount").textContent = named.length ? `${named.length} vendedor${named.length>1?"es":""}` : "";
+  $("#sellerList2").innerHTML = l.map((x,i)=>`<div class="crow" data-si="${i}" style="grid-template-columns:1fr auto">
+      <input data-sk="name" value="${esc(x.name||"")}" placeholder="Nome do vendedor" aria-label="Nome do vendedor">
+      <button type="button" class="icon-btn" data-sdel aria-label="Remover vendedor">Remover</button></div>`).join("") || `<small style="color:var(--muted)">Nenhum vendedor ainda. Cadastre você primeiro.</small>`;
+  $("#sellerDevice").innerHTML = `<option value="">— ninguém (deixar em branco)</option>` + named.map(x=>`<option ${x.name===dv?"selected":""}>${esc(x.name)}</option>`).join("");
+}
+$("#sellerList2").addEventListener("input",e=>{ const row=e.target.closest("[data-si]"); if(!row) return; const x=selData()[+row.dataset.si], old=x.name; x.name=e.target.value;
+  if(old && ls.get("rp_seller_device")===old) ls.set("rp_seller_device", x.name); saveCompany(); });
+$("#sellerList2").addEventListener("change",()=>setTimeout(renderSellers,0));
+$("#sellerList2").addEventListener("click",e=>{ if(!e.target.closest("[data-sdel]")) return; selData().splice(+e.target.closest("[data-si]").dataset.si,1); saveCompany(); renderSellers(); });
+$("#sellerAdd").addEventListener("click",()=>{ selData().push({id:uid(), name:""}); renderSellers(); const el=$("#sellerList2 .crow:last-child input"); if(el) el.focus(); });
+$("#sellerDevice").addEventListener("change",e=>{ ls.set("rp_seller_device", e.target.value); toast(e.target.value?`Novos orçamentos deste aparelho saem com ${e.target.value}.`:"Novos orçamentos saem sem vendedor."); });
 
 /* ================= Clientes ================= */
 const cliKey=n=>String(n||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ");
