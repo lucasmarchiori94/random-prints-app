@@ -701,7 +701,7 @@ section.card.fold > .card-h h2{min-width:0}
     </section>
     <section class="card" id="catCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg></span>Produtos e técnicas</h2></div>
-      <p style="margin:0;color:var(--muted);font-size:14px">Os produtos aparecem como atalhos em “Itens” e já entram com técnica, descrição, preço e custo preenchidos. Tudo pode ser alterado depois em cada orçamento.</p>
+      <p style="margin:0;color:var(--muted);font-size:14px">Cada produto tem só nome e descrição. Ele aparece como atalho em “Itens” do orçamento, e lá você ajusta técnica, preço e custo.</p>
       <div class="sublbl" style="margin:0">Produtos</div>
       <div class="pcards" id="catProducts"></div>
       <button class="linkbtn" id="catAddProduct" type="button" style="align-self:flex-start">+ Cadastrar produto</button>
@@ -2271,17 +2271,15 @@ function renderCatalog(){
   $("#catProducts").innerHTML = c.products.map((x,i)=>`<div class="pcard" data-pi="${i}">
       <div class="ph"><b>PRODUTO ${i+1}</b><button type="button" class="icon-btn" data-pdel aria-label="Apagar produto">Apagar</button></div>
       <label class="f full"><span>Nome</span><input id="pn_${esc(x.id)}" data-pk="name" value="${esc(x.name||"")}" placeholder="Ex.: Boné bordado"></label>
-      <label class="f"><span>Técnica / material padrão</span><select id="pt_${esc(x.id)}" data-pk="tech"><option value="">—</option>${c.techs.filter(t=>String(t||"").trim()).map(t=>`<option ${t===x.tech?"selected":""}>${esc(t)}</option>`).join("")}</select></label>
-      <label class="f"><span>Preço de venda (R$)</span><input id="pp_${esc(x.id)}" data-pk="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.price??"")}" placeholder="Opcional"></label>
-      <label class="f full"><span>Descrição padrão</span><input id="pd_${esc(x.id)}" data-pk="desc" value="${esc(x.desc||"")}" placeholder="Ex.: Aba curva, bordado frontal"></label>
-      <label class="f full"><span>Custo da peça lisa (R$) · só você vê</span><input id="pc_${esc(x.id)}" data-pk="cost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(x.cost??"")}" placeholder="Sem a estampa"></label>
-      <label class="f"><span>Estampa padrão: largura (cm)</span><input id="pw_${esc(x.id)}" data-pk="printW" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(x.printW??"")}" placeholder="Ex.: 30"></label>
-      <label class="f"><span>Altura (cm)</span><input id="ph_${esc(x.id)}" data-pk="printH" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(x.printH??"")}" placeholder="Ex.: 40"></label>
+      <label class="f full"><span>Descrição</span><input id="pd_${esc(x.id)}" data-pk="desc" value="${esc(x.desc||"")}" placeholder="Ex.: Aba curva, bordado frontal"></label>
+      ${prodExtras(x)?`<div class="full" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><small style="color:var(--muted);flex:1;min-width:0">Também já entra com: ${esc(prodExtras(x))}</small><button type="button" class="linkbtn" data-pclr style="padding:4px 0">Não preencher isso</button></div>`:""}
     </div>`).join("") || `<small style="color:var(--muted)">Nenhum produto cadastrado.</small>`;
   $("#catTechs").innerHTML = c.techs.map((t,i)=>`<div class="crow" data-ti="${i}" style="grid-template-columns:1fr auto">
       <input id="tk_${i}" data-tk value="${esc(t||"")}" placeholder="Ex.: Bordado ou PETG" aria-label="Técnica ou material">
       <button type="button" class="icon-btn" data-tkdel aria-label="Apagar técnica">Apagar</button></div>`).join("") || `<small style="color:var(--muted)">Nenhuma técnica cadastrada.</small>`;
 }
+function prodExtras(x){ const l=[]; if(String(x.tech||"").trim()) l.push(x.tech); if(num(x.price)>0) l.push("venda "+brl(num(x.price))); if(num(x.cost)>0) l.push("custo "+brl(num(x.cost))); if(num(x.printW)>0&&num(x.printH)>0) l.push(`estampa ${num(x.printW)}×${num(x.printH)} cm`); return l.join(" · "); }
+$("#catProducts").addEventListener("click",e=>{ if(!e.target.closest("[data-pclr]")) return; const x=catData().products[+e.target.closest("[data-pi]").dataset.pi]; ["tech","price","cost"].forEach(k=>x[k]=""); delete x.printW; delete x.printH; delete x.printMat; saveCompany(); renderCatalog(); renderQuickAdd&&renderQuickAdd(); });
 $("#catProducts").addEventListener("input",e=>{ const row=e.target.closest("[data-pi]"); if(!row||!e.target.dataset.pk) return; catData().products[+row.dataset.pi][e.target.dataset.pk]=e.target.value; saveCompany(); });
 $("#catProducts").addEventListener("change",e=>{ if(e.target.tagName!=="SELECT") return; const row=e.target.closest("[data-pi]"); catData().products[+row.dataset.pi].tech=e.target.value; saveCompany(); });
 $("#catProducts").addEventListener("click",e=>{ if(!e.target.closest("[data-pdel]")) return; const row=e.target.closest("[data-pi]"); catData().products.splice(+row.dataset.pi,1); saveCompany(); renderCatalog(); });
