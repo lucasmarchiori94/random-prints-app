@@ -179,7 +179,7 @@ input[type=number]{font-variant-numeric:tabular-nums}
 .item input,.item select{background:var(--surface)}
 .item .row-h{grid-column:1/-1;display:flex;align-items:center;gap:8px}
 .item .row-h .tag{font-size:14px;font-weight:800;letter-spacing:.06em;color:var(--accent-ink);background:var(--accent);padding:5px 12px;border-radius:999px;font-variant-numeric:tabular-nums;line-height:1.2}
-.item{border-left:4px solid var(--accent)}
+
 .item .row-h .sub{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
 .item .full{grid-column:1/-1}
 .icon-btn{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:8px;font:inherit;font-size:13px;font-weight:600}
@@ -592,6 +592,15 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 #repProfit.pl{display:block}
 #repProfit .bal>div{background:none;border-radius:0;padding:9px 0;min-width:0}
 #repProfit .bal{padding:4px 14px}
+/* cada item com sua cor (cicla a cada 6) */
+:root{--ic1:#2563A8;--ic2:#1F7A4D;--ic3:#6A4BB0;--ic4:#B0510E;--ic5:#0E7480;--ic6:#B23A6B;--ic-ink:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-mode="light"]){--ic1:#7FB1EE;--ic2:#6CCB92;--ic3:#B4A0F0;--ic4:#F2A160;--ic5:#5CC8D4;--ic6:#F08DB5;--ic-ink:#0B1220}}
+:root[data-theme="dark"]:not([data-mode="light"]),:root[data-mode="dark"]{--ic1:#7FB1EE;--ic2:#6CCB92;--ic3:#B4A0F0;--ic4:#F2A160;--ic5:#5CC8D4;--ic6:#F08DB5;--ic-ink:#0B1220}
+.item{border-left:5px solid var(--ic,var(--accent));background:color-mix(in srgb,var(--ic,var(--accent)) 7%,var(--field))}
+.item .row-h .tag{background:var(--ic,var(--accent));color:var(--ic-ink)}
+.item .row-h .sub{color:var(--ic,var(--ink))}
+[data-palette="vidro"] .item{background:color-mix(in srgb,var(--ic,var(--accent)) 10%,var(--glass-in))}
+[data-palette="pixel"] .item{border-left:6px solid var(--ic)}
 .btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
 /* ===== leitura tranquila: mais respiro, menos peso visual, menos maiúsculas (vale para todos os temas) ===== */
 body{line-height:1.55}
@@ -1462,7 +1471,7 @@ function renderItems(){
   const box=$("#items");
   if(!cur.items.length){ box.innerHTML=`<div class="empty">Nenhum item ainda. Toque em um produto acima para adicionar.</div>`; updateItemMeta(); return; }
   box.innerHTML = cur.items.map((it,i)=>`
-    <div class="item" data-id="${esc(it.id)}">
+    <div class="item" data-id="${esc(it.id)}" style="--ic:var(--ic${i%6+1})">
       <div class="row-h"><span class="tag">ITEM ${i+1}</span><span class="sub" data-sub>${brl(num(it.qty)*num(it.price))}</span>
         <button type="button" class="icon-btn" data-del aria-label="Remover item ${i+1}">Remover</button></div>
       <label class="f"><span>Produto</span><input id="p_${esc(it.id)}" data-f="product" value="${esc(it.product)}" placeholder="Ex.: Squeeze" list="prodList"></label>
