@@ -523,6 +523,51 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
 /* enquanto rola ou digita no celular, tira o desfoque das barras para não travar */
 [data-palette="vidro"] body.typing .top{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--band-solid)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== legibilidade: textos maiores e mais contraste (o documento do cliente não muda) ===== */
+:root{--muted:#4B5957}
+body{font-size:16px;line-height:1.5}
+small{font-size:.875em}
+label.f span,.sublbl{font-size:13px}
+.card-h h2{font-size:17.5px}
+.card-h small,.send small,.trow small,.row .l3,.row .no{font-size:13.5px}
+.kpi small,.pl small{font-size:11.5px}
+.kpi span{font-size:13px}
+.bar .tot small{font-size:12px}
+.pill{font-size:12.5px}.pill.sm{font-size:12px}
+.tab{font-size:12.5px}
+.chip{font-size:14px;padding:8px 13px}
+.note{font-size:14px}
+.pc-res{font-size:14.5px;line-height:1.55}
+.hb-s{font-size:13px}.hb-t{font-size:15px}
+table.rt{font-size:14.5px}.rt th{font-size:12px}
+.tier,.xprop{font-size:14px}
+.linkbtn{font-size:14.5px}
+.icon-btn{font-size:14px}
+.alert{font-size:15px}
+.statusnote{font-size:14.5px}
+.kv{font-size:15px}
+input,select,textarea{font-size:16px}
+input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80%,transparent)}
+/* tamanho do texto escolhido em Ajustes (vale só para este aparelho) */
+:root[data-text="g"] :is(.top,main,.nav,.bar,.fab,.toast,.viewer .vw-body){zoom:1.12}
+:root[data-text="xg"] :is(.top,main,.nav,.bar,.fab,.toast,.viewer .vw-body){zoom:1.25}
+/* pixel art: letras menos miúdas */
+[data-palette="pixel"] label.f span,[data-palette="pixel"] .kpi small,[data-palette="pixel"] .pl small,[data-palette="pixel"] .sublbl,[data-palette="pixel"] .bar .tot small,[data-palette="pixel"] .ttl small,[data-palette="pixel"] .row .no{font-size:9.5px}
+[data-palette="pixel"] .pill,[data-palette="pixel"] .tab{font-size:8.5px}
+[data-palette="pixel"] .btn,[data-palette="pixel"] .chip,[data-palette="pixel"] .seg-b,[data-palette="pixel"] .sw{font-size:10px}
+[data-palette="pixel"] .card-h h2{font-size:12.5px}
+[data-palette="pixel"] body{font-size:17px}
+/* texto grande: deixa quebrar linha em vez de cortar */
+:root[data-text] .kpi small,:root[data-text] .kpi span,:root[data-text] .kpi strong{white-space:normal;overflow:visible}
+:root[data-text] .row .cl,:root[data-text] .row .l3{white-space:normal}
+:root[data-text] .row .l2{flex-wrap:wrap}
+:root[data-text="xg"] .kpis{grid-template-columns:1fr 1fr}
+:root[data-text] .bar-in{flex-wrap:wrap;row-gap:8px}
+:root[data-text] .bar .acts{flex:1 1 auto;justify-content:flex-end}
+:root[data-text="xg"] .bar .tot{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px}
+:root[data-text="xg"] .bar .acts{flex:1 1 100%}
+:root[data-text="xg"] .bar .acts .btn{flex:1}
+
 </style>
 
 <header class="top" id="top">
@@ -560,6 +605,7 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="16" cy="10" r="1.3"/><path d="M12 21a2.5 2.5 0 0 1 0-5h1.5a2 2 0 0 0 2-2"/></svg></span>Aparência</h2><small>Vale para o app</small></div>
       <div><div class="sublbl">Modo</div><div class="seg" id="modeSeg" role="group" aria-label="Modo"></div></div>
+      <div><div class="sublbl">Tamanho do texto (só neste aparelho)</div><div class="seg" id="textSeg" role="group" aria-label="Tamanho do texto"></div></div>
       <div><div class="sublbl">Tema de cores</div><div class="swatches" id="palettes" role="group" aria-label="Tema de cores"></div></div>
       <small style="color:var(--muted)">No Automático, o app segue o modo claro ou escuro do celular. PDFs e imagens enviados ao cliente continuam com as cores da sua marca.</small>
     </section>
@@ -1738,6 +1784,7 @@ function applyPrefs(p){
   const root=document.documentElement;
   if(p.mode==="auto") root.removeAttribute("data-mode"); else root.setAttribute("data-mode", p.mode);
   if(p.palette==="verde") root.removeAttribute("data-palette"); else root.setAttribute("data-palette", p.palette);
+  const ts=ls.get("rp_textsize")||""; if(ts) root.setAttribute("data-text", ts); else root.removeAttribute("data-text");
   updateModeBtn();
 }
 function isDark(){
@@ -1767,10 +1814,13 @@ function renderAppearance(){
   const p=getPrefs();
   $("#modeSeg").innerHTML = [["auto","Automático"],["light","Claro"],["dark","Noturno"]]
     .map(([v,l])=>`<button type="button" class="seg-b" data-mode-v="${v}" aria-pressed="${p.mode===v}">${v==="auto"?IC.auto:v==="light"?IC.sun:IC.moon}${l}</button>`).join("");
+  const ts=ls.get("rp_textsize")||"";
+  $("#textSeg").innerHTML = [["","Normal",15],["g","Grande",18],["xg","Maior",21]].map(([v,l,px])=>`<button type="button" class="seg-b" data-ts="${v}" aria-pressed="${ts===v}"><span style="font-size:${px}px;font-weight:800;line-height:1">A</span>${l}</button>`).join("");
   $("#palettes").innerHTML = PALETTES.map(x=>`<button type="button" class="sw" data-pal="${x.id}" aria-pressed="${p.palette===x.id}">
       <span class="sw-c"><i style="background:${x.band}"></i><i style="background:${x.accent}"></i><i style="background:${x.accent2}"></i></span>${x.label}</button>`).join("");
 }
 $("#modeSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-mode-v]"); if(b) setPrefs({mode:b.dataset.modeV}); });
+$("#textSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-ts]"); if(!b) return; ls.set("rp_textsize", b.dataset.ts); applyPrefs(getPrefs()); renderAppearance(); try{ fitPreview(); }catch(_){} });
 $("#palettes").addEventListener("click",e=>{ const b=e.target.closest("[data-pal]"); if(b) setPrefs({palette:b.dataset.pal}); });
 
 /* ================= Relatório de vendas ================= */
