@@ -2425,7 +2425,7 @@ function p3dCfg(){ const c=Object.assign({}, P3D_DEF, company().p3d||{}); const 
 function is3d(it){ const t=String(it.tech||"").trim(); return t ? (isFil(t) || t==="Impressão 3D") : /3d/i.test(String(it.product||"")); }
 function has3d(it){ const p=it.p3d||{}; return num(p.g)>0 || num(p.ph)>0 || num(p.pm)>0 || num(p.cm)>0; }
 function p3dCost(it){
-  const c=p3dCfg(), p=it.p3d||{}, hours=num(p.ph)+num(p.pm)/60, fm=filFor(it), kg=num(fm.kg);
+  const c=p3dCfg(), p=it.p3d||{}, hours=num(p.ph)+num(p.pm)/60, fm=filFor(it), kg= num(p.kg)>0 ? num(p.kg) : num(fm.kg);
   const fil=num(p.g)/1000*kg, energy=hours*c.watts/1000*c.kwh, mach=(c.printer>0&&c.life>0)? hours*c.printer/c.life : 0, clean=num(p.cm)/60*c.hour;
   return {fil, energy, mach, clean, hours, kg, fname:fm.name, unit: fil+energy+mach+clean};
 }
@@ -2447,11 +2447,14 @@ function p3dCalcHTML(it){
   const inp=(k,ph,step,mode,label)=>`<input data-p3="${k}" type="number" min="0" step="${step}" inputmode="${mode}" value="${esc(p[k]??"")}" placeholder="${ph}" aria-label="${label}">`;
   return `<details class="pcalc" open><summary>${svg2(CUBE_D)} Calcular custo da peça 3D<span class="pc-sum" data-psum>${has?brl(p3dCost(it).unit)+"/peça":""}</span></summary>
     <div class="pc-body">
-      <label class="f"><span>Filamento gasto (g)</span>${inp("g","Ex.: 45","0.1","decimal","Filamento em gramas")}</label>
+      <div class="grid" style="gap:10px">
+        <label class="f"><span>Preço do filamento (R$/kg)</span>${inp("kg",num(filFor(it).kg)?String(num(filFor(it).kg)).replace(".",","):"Ex.: 120","0.01","decimal","Preço do kg do filamento")}</label>
+        <label class="f"><span>Filamento gasto (g)</span>${inp("g","Ex.: 45","0.1","decimal","Filamento em gramas")}</label>
+      </div>
       <div class="sublbl" style="margin:0">Tempo de impressão</div>
       <div class="psz p3t">${inp("ph","0","1","numeric","Horas de impressão")}<span>h</span>${inp("pm","0","1","numeric","Minutos de impressão")}<span>min</span></div>
       <label class="f"><span>Tempo para limpar a peça (min)</span>${inp("cm","Ex.: 10","1","numeric","Minutos de limpeza")}</label>
-      <small style="color:var(--muted)">${esc(filFor(it).name)} a ${brl(num(filFor(it).kg))}/kg. Ajuste preço dos filamentos, energia e hora de trabalho em Ajustes → Impressão 3D.</small>
+      <small style="color:var(--muted)">Deixe o preço vazio para usar o padrão de ${esc(filFor(it).name)} (${brl(num(filFor(it).kg))}/kg, em Ajustes → Impressão 3D). Energia e hora de limpeza também ficam em Ajustes.</small>
       <div data-pres>${p3dSummary(it)}</div>
     </div></details>`;
 }
