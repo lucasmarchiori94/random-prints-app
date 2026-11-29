@@ -564,6 +564,13 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
         <label class="f full"><span>Chave Pix</span><input id="co_pix" data-co="pix"></label>
       </div>
     </section>
+    <section class="card" id="cliCard">
+      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.6 2.5 3 5.2"/></svg></span>Clientes</h2><small id="cliCount"></small></div>
+      <p style="margin:0;color:var(--muted);font-size:14px">Todo cliente de um orçamento ou pedido fica cadastrado aqui sozinho. No orçamento, comece a digitar o nome (ou o telefone) e escolha o cliente: nome completo, telefone e empresa já vêm preenchidos.</p>
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="cliSearch" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"></div>
+      <div class="pcards" id="cliList2"></div>
+      <button class="linkbtn" id="cliAdd" type="button" style="align-self:flex-start">+ Cadastrar cliente</button>
+    </section>
     <section class="card" id="catCard">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg></span>Produtos e técnicas</h2></div>
       <p style="margin:0;color:var(--muted);font-size:14px">Os produtos aparecem como atalhos em “Itens” e já entram com técnica, descrição, preço e custo preenchidos. Tudo pode ser alterado depois em cada orçamento.</p>
@@ -678,8 +685,9 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Cliente e datas</h2><small id="dateLabel"></small></div>
       <div class="grid stack">
-        <label class="f full"><span>Nome do cliente</span><input id="cl_name" data-q="clientName" placeholder="Ex.: Maria Oliveira"></label>
-        <label class="f"><span>Telefone / WhatsApp</span><input id="cl_phone" data-q="clientPhone" inputmode="tel"></label>
+        <label class="f full"><span>Nome do cliente</span><input id="cl_name" data-q="clientName" placeholder="Ex.: Maria Oliveira" list="cliList" autocomplete="off"><datalist id="cliList"></datalist></label>
+        <label class="f"><span>Telefone / WhatsApp</span><input id="cl_phone" data-q="clientPhone" inputmode="tel" list="cliPhones" autocomplete="off"><datalist id="cliPhones"></datalist></label>
+        <small id="cliHint" class="full" style="color:var(--accent);font-weight:700;margin-top:-4px" hidden></small>
         <label class="f"><span>Empresa / evento</span><input id="cl_event" data-q="clientEvent" placeholder="Ex.: Aniversário 15 anos"></label>
         <label class="f"><span id="lblNum">Nº do orçamento</span><input id="q_num" data-q="number" type="number" min="1" step="1" inputmode="numeric"></label>
         <label class="f"><span id="lblDate">Data de emissão</span><input id="q_date" data-q="date" type="date"></label>
@@ -1018,7 +1026,7 @@ function render(){
   $("#topTitle").textContent = ({quote:"Orçamentos",order:"Pedidos",report:"Relatórios",company:"Ajustes"})[ui.tab];
   $("#saveState").textContent = repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
   renderCounts(); renderBrand();
-  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
+  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderClients(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
   else renderEditor();
 }
 document.querySelectorAll(".tab").forEach(b=> b.addEventListener("click",()=>{ ui.tab=b.dataset.tab; ui.filter="all"; ui.payf="all"; ui.search=""; $("#search").value=""; render(); window.scrollTo({top:0}); }));
@@ -1140,7 +1148,7 @@ $("#newQuote").addEventListener("click",()=>{
 /* ================= Empresa ================= */
 let coEdit=null, coTimer=null;
 function renderCompany(){
-  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
+  coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
   $("#storeNote").textContent = repo.mode==="db"
@@ -1175,6 +1183,7 @@ function renderEditor(){
   $("#delBtn").textContent = `Excluir ${NAMES[k].lower}`;
   $("#delConfirm").hidden=true; $("#delBtn").hidden=false;
   document.querySelectorAll("[data-q]").forEach(el=> el.value = cur[el.dataset.q] ?? "");
+  renderCliLists(); { const h=$("#cliHint"); if(h) h.hidden=true; }
   if(!Array.isArray(cur.mockups)) cur.mockups=[];
   recalcPrints(cur);
   renderQuickAdd(); renderItems(); renderMockups(); renderStatus(); renderTotals(); renderDoc(); renderCosts();
@@ -2243,6 +2252,71 @@ function refreshPrintCosts(){
     const ps=row.querySelector("[data-psum]"); if(ps) ps.textContent = printArea(it) ? brl(printUnitCost(it,cur))+"/peça" : "";
   });
 }
+
+/* ================= Clientes ================= */
+const cliKey=n=>String(n||"").trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ");
+const phoneDigits=v=>String(v||"").replace(/\D/g,"").replace(/^55(?=\d{10,11}$)/,"");
+function cliStore(src){ const c=src||company(); return {list:Array.isArray(c.clients)?c.clients:[], hidden:(c.clientsHidden&&typeof c.clientsHidden==="object")?c.clientsHidden:{}}; }
+function clientsAll(src, exclude){
+  const st=cliStore(src), map=new Map();
+  const recs=[...data.quote.values(), ...data.order.values()].filter(r=>String(r.clientName||"").trim() && !/^Exemplo\b/.test(r.clientName) && (!exclude || (r.id!==exclude && r.quoteId!==exclude && r.orderId!==exclude))).sort((a,b)=>(a.updatedAt||0)-(b.updatedAt||0));
+  recs.forEach(r=>{ const k=cliKey(r.clientName); if(st.hidden[k] && st.hidden[k]>=(r.updatedAt||0)) return; const o=map.get(k)||{key:k, name:r.clientName.trim(), phone:"", event:"", n:0, auto:true};
+    o.name=r.clientName.trim(); if(String(r.clientPhone||"").trim()) o.phone=r.clientPhone.trim(); if(String(r.clientEvent||"").trim()) o.event=r.clientEvent.trim(); o.n++; o.last=r.updatedAt||0; map.set(k,o); });
+  st.list.forEach(m=>{ const h=map.get(m.key); map.delete(m.key); map.set("m:"+m.id, {id:m.id, key:m.key, name:m.name||"", phone:m.phone||"", event:m.event||"", n:h?h.n:0, last:h?h.last:0, auto:false}); });
+  return [...map.values()].sort((a,b)=>a.name.localeCompare(b.name,"pt-BR"));
+}
+function findClient(name, phone){
+  const l=clientsAll(null, cur&&cur.id).filter(c=>String(c.name).trim());
+  if(name){ const k=cliKey(name); const f=l.find(c=>cliKey(c.name)===k); if(f) return f; }
+  if(phone){ const d=phoneDigits(phone); if(d.length>=8){ const f=l.find(c=>phoneDigits(c.phone)===d); if(f) return f; } }
+  return null;
+}
+function renderCliLists(){
+  const l=clientsAll(null, cur&&cur.id).filter(c=>String(c.name).trim());
+  $("#cliList").innerHTML=l.map(c=>`<option value="${esc(c.name)}">${esc([c.phone,c.event].filter(Boolean).join(" · "))}</option>`).join("");
+  $("#cliPhones").innerHTML=l.filter(c=>c.phone).map(c=>`<option value="${esc(c.phone)}">${esc(c.name)}</option>`).join("");
+}
+function fillClient(c, from){
+  if(!c||!cur) return false;
+  const set=(f,id,v)=>{ if(!v) return false; if(String(cur[f]||"").trim()===String(v).trim()) return false; cur[f]=v; const el=$(id); if(el && document.activeElement!==el) el.value=v; return true; };
+  let ch=false;
+  if(from!=="name") ch=set("clientName","#cl_name",c.name)||ch;
+  if(from!=="phone" && (!String(cur.clientPhone||"").trim() || from==="pick")) ch=set("clientPhone","#cl_phone",c.phone)||ch;
+  if(!String(cur.clientEvent||"").trim()) ch=set("clientEvent","#cl_event",c.event)||ch;
+  const h=$("#cliHint"); if(h){ h.hidden=false; h.textContent=`Cliente cadastrado: ${c.name}${c.phone?" · "+c.phone:""}${c.n?` · ${c.n} ${c.n>1?"orçamentos/pedidos":"orçamento/pedido"}`:""}`; }
+  if(ch) touch();
+  return ch;
+}
+$("#cl_name").addEventListener("input",e=>{ const c=findClient(e.target.value,null); const h=$("#cliHint");
+  if(c){ const picked = e.inputType===undefined || e.inputType==="insertReplacementText"; if(picked) fillClient(c,"pick"); else fillClient(c,"name"); }
+  else if(h) h.hidden=true; });
+$("#cl_name").addEventListener("change",e=>{ const c=findClient(e.target.value,null); if(c && e.target.value!==c.name){ e.target.value=c.name; cur.clientName=c.name; touch(); } });
+$("#cl_phone").addEventListener("input",e=>{ const c=findClient(null,e.target.value); if(c && !String(cur.clientName||"").trim()) fillClient(c,"phone"); });
+
+/* Ajustes: lista de clientes */
+function cliData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.clients)) coEdit.clients=clone(cliStore(coEdit).list); if(!coEdit.clientsHidden||typeof coEdit.clientsHidden!=="object") coEdit.clientsHidden={}; return coEdit; }
+let cliRows=[];
+function renderClients(){
+  const co=cliData(), q=cliKey($("#cliSearch").value), all=clientsAll(co);
+  cliRows=all.filter(c=>!q || cliKey(c.name).includes(q) || phoneDigits(c.phone).includes(q.replace(/\D/g,"")||"\u0000") || cliKey(c.event).includes(q));
+  $("#cliCount").textContent = all.length ? `${all.length} cliente${all.length>1?"s":""}` : "";
+  $("#cliList2").innerHTML = cliRows.map((c,i)=>`<div class="pcard" data-ci="${i}">
+      <div class="ph"><b>${c.n?`${c.n} ${c.n>1?"ORÇAMENTOS/PEDIDOS":"ORÇAMENTO/PEDIDO"}`:"CADASTRADO À MÃO"}</b><button type="button" class="icon-btn" data-cdel aria-label="Apagar cliente">Apagar</button></div>
+      <label class="f full"><span>Nome completo</span><input data-ck="name" value="${esc(c.name)}" placeholder="Ex.: Maria Oliveira"></label>
+      <label class="f"><span>Telefone / WhatsApp</span><input data-ck="phone" inputmode="tel" value="${esc(c.phone)}"></label>
+      <label class="f"><span>Empresa / evento</span><input data-ck="event" value="${esc(c.event)}"></label>
+    </div>`).join("") || `<small style="color:var(--muted)">${q?"Nenhum cliente encontrado.":"Nenhum cliente ainda. Eles aparecem aqui quando você faz um orçamento, ou cadastre pelo botão abaixo."}</small>`;
+}
+function cliManual(c){ const co=cliData(); let m=c.id? co.clients.find(x=>x.id===c.id) : null;
+  if(!m){ m={id:uid(), key:c.key||"", name:c.name, phone:c.phone, event:c.event}; co.clients.push(m); c.id=m.id; c.auto=false; } return m; }
+$("#cliSearch").addEventListener("input",renderClients);
+$("#cliList2").addEventListener("input",e=>{ const row=e.target.closest("[data-ci]"); if(!row||!e.target.dataset.ck) return; const c=cliRows[+row.dataset.ci], m=cliManual(c); m[e.target.dataset.ck]=e.target.value; c[e.target.dataset.ck]=e.target.value; saveCompany(); renderCliLists(); });
+$("#cliList2").addEventListener("click",e=>{ const b=e.target.closest("[data-cdel]"); if(!b) return; const row=e.target.closest("[data-ci]"), c=cliRows[+row.dataset.ci], co=cliData();
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent="Confirmar"; b.style.color="var(--st-red)"; return; }
+  if(c.id) co.clients=co.clients.filter(x=>x.id!==c.id);
+  if(c.key) co.clientsHidden[c.key]=Date.now();
+  saveCompany(); renderClients(); renderCliLists(); });
+$("#cliAdd").addEventListener("click",()=>{ const co=cliData(); co.clients.push({id:uid(), key:"", name:"", phone:"", event:""}); $("#cliSearch").value=""; renderClients(); const i=cliRows.findIndex(c=>!c.name && !c.auto); const el=$(`#cliList2 [data-ci="${i}"] input`); if(el) el.focus(); });
 
 /* ================= Impressão 3D ================= */
 const P3D_DEF={kg:120, watts:120, kwh:1.00, printer:"", life:5000, hour:20, supplies:1.5};
