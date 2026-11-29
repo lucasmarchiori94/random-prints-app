@@ -710,9 +710,16 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
   <div id="editView" hidden style="display:flex;flex-direction:column;gap:14px">
     <section class="card status-card" id="statusCard"></section>
 
-    <section class="card" id="sellerBox" style="flex-direction:row;align-items:center;gap:12px;padding:12px 16px">
+    <section class="card" id="sellerBox" style="gap:10px;padding:12px 16px">
+      <div style="display:flex;align-items:center;gap:12px">
       <span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="m12 14.5-1.2 2.5L12 20l1.2-3z"/></svg></span>
       <label class="f" style="flex:1"><span>Vendedor</span><select id="q_seller" data-q="seller" aria-label="Vendedor"></select></label>
+      </div>
+      <div id="sellerNew" hidden style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <input id="sellerNewName" placeholder="Nome do novo vendedor" aria-label="Nome do novo vendedor" autocomplete="off" style="flex:1 1 100%">
+        <button type="button" class="btn primary" id="sellerNewOk">Salvar</button>
+        <button type="button" class="icon-btn" id="sellerNewX">Cancelar</button>
+      </div>
     </section>
 
     <section class="card">
@@ -2298,8 +2305,17 @@ function deviceSeller(){ const v=ls.get("rp_seller_device"), l=sellers(); if(v==
 function renderSellerOpts(){
   const el=$("#q_seller"); if(!el||!cur) return; const names=sellers().map(x=>x.name.trim()), v=String(cur.seller||"").trim();
   if(v && !names.includes(v)) names.push(v);
-  el.innerHTML = (names.length ? `<option value="">— escolha o vendedor</option>` : `<option value="">Cadastre em Ajustes → Vendedores</option>`) + names.map(n=>`<option ${n===v?"selected":""}>${esc(n)}</option>`).join("");
-  el.value=v; }
+  el.innerHTML = (names.length ? `<option value="">— escolha o vendedor</option>` : `<option value="">Cadastre em Ajustes → Vendedores</option>`) + names.map(n=>`<option ${n===v?"selected":""}>${esc(n)}</option>`).join("") + `<option value="__new__">+ Cadastrar novo vendedor…</option>`;
+  el.value=v; el.dataset.prev=v; $("#sellerNew").hidden=true; }
+$("#q_seller").addEventListener("change",e=>{ const el=e.target;
+  if(el.value==="__new__"){ const prev=el.dataset.prev||""; el.value=prev; if(cur) cur.seller=prev; $("#sellerNew").hidden=false; const i=$("#sellerNewName"); i.value=""; i.focus(); return; }
+  el.dataset.prev=el.value; });
+function addSellerFromEditor(){ const i=$("#sellerNewName"), n=String(i.value||"").trim(); if(!n){ i.focus(); return; }
+  const l=selData(); if(!l.some(x=>String(x.name||"").trim().toLowerCase()===n.toLowerCase())) l.push({id:uid(), name:n}); saveCompany();
+  const ex=sellers().find(x=>x.name.trim().toLowerCase()===n.toLowerCase()); cur.seller=ex?ex.name.trim():n; renderSellerOpts(); touch(); toast(`${cur.seller} cadastrado como vendedor.`); }
+$("#sellerNewOk").addEventListener("click",addSellerFromEditor);
+$("#sellerNewName").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); addSellerFromEditor(); } });
+$("#sellerNewX").addEventListener("click",()=>{ $("#sellerNew").hidden=true; });
 function selData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.sellers)) coEdit.sellers=clone(sellerArr(company())); return coEdit.sellers; }
 function renderSellers(){
   const l=selData(), named=l.filter(x=>String(x.name||"").trim()), dv=deviceSeller();
