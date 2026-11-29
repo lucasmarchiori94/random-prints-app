@@ -567,6 +567,14 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 :root[data-text="xg"] .bar .tot{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px}
 :root[data-text="xg"] .bar .acts{flex:1 1 100%}
 :root[data-text="xg"] .bar .acts .btn{flex:1}
+/* botões de excluir / remover / apagar: sempre em vermelho */
+:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]),#logoClear,.btn.danger:not(.solid){
+  color:var(--st-red)!important;background:color-mix(in srgb,var(--st-red) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--st-red) 35%,transparent)!important;font-weight:700}
+.icon-btn:is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]){padding:7px 11px;border-radius:9px;font-size:14px}
+:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]):hover,#logoClear:hover,.btn.danger:not(.solid):hover{background:color-mix(in srgb,var(--st-red) 16%,var(--surface))!important}
+.mock .ph .x[data-mdel]{background:var(--st-red)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
+
 
 </style>
 
@@ -2471,7 +2479,7 @@ function cliManual(c){ const co=cliData(); let m=c.id? co.clients.find(x=>x.id==
 $("#cliSearch").addEventListener("input",renderClients);
 $("#cliList2").addEventListener("input",e=>{ const row=e.target.closest("[data-ci]"); if(!row||!e.target.dataset.ck) return; const c=cliRows[+row.dataset.ci], m=cliManual(c); m[e.target.dataset.ck]=e.target.value; c[e.target.dataset.ck]=e.target.value; saveCompany(); renderCliLists(); });
 $("#cliList2").addEventListener("click",e=>{ const b=e.target.closest("[data-cdel]"); if(!b) return; const row=e.target.closest("[data-ci]"), c=cliRows[+row.dataset.ci], co=cliData();
-  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent="Confirmar"; b.style.color="var(--st-red)"; return; }
+  if(!b.classList.contains("armed")){ b.classList.add("armed"); b.textContent="Confirmar"; return; }
   if(c.id) co.clients=co.clients.filter(x=>x.id!==c.id);
   if(c.key) co.clientsHidden[c.key]=Date.now();
   saveCompany(); renderClients(); renderCliLists(); });
