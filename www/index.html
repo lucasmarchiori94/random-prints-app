@@ -574,6 +574,46 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 :is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz]):hover,#logoClear:hover,.btn.danger:not(.solid):hover{background:color-mix(in srgb,var(--st-red) 16%,var(--surface))!important}
 .mock .ph .x[data-mdel]{background:var(--st-red)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
+/* ===== leitura tranquila: mais respiro, menos peso visual, menos maiúsculas (vale para todos os temas) ===== */
+body{line-height:1.55}
+#listView,#companyView,#reportView,#editView{gap:18px!important}
+section.card{padding:18px;gap:16px}
+.grid{gap:14px}
+section.card > p{font-size:14.5px!important;line-height:1.6;max-width:62ch}
+label.f span,.sublbl{font-weight:600;letter-spacing:0}
+.card-h h2{font-weight:750;letter-spacing:-.005em}
+.kpi small,.pl small,.bar .tot small,.ttl small{text-transform:none;letter-spacing:0;font-weight:650;font-size:12.5px}
+.kpi strong,.bar .tot strong,.totals .grand{font-weight:750}
+.row .cl{font-weight:700}
+.row{padding:14px 16px}
+.list{gap:12px}
+.item,.pcard,.mcard{padding:14px;gap:12px}
+.item .row-h .tag,.pcard .ph b{letter-spacing:.03em}
+.chip{font-weight:600}
+.pill{font-weight:700}
+.empty{line-height:1.6}
+.h-ico{width:34px;height:34px}
+/* filtros numa linha só, deslizando para o lado (em vez de uma parede de botões) */
+#filters:not(:has(.fgroup)),#filters .chips,#repPeriods{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 16px 4px;margin:0 -16px;scroll-padding:16px;mask-image:linear-gradient(90deg,transparent 0,#000 16px,#000 calc(100% - 28px),transparent 100%)}
+#filters:not(:has(.fgroup))::-webkit-scrollbar,#filters .chips::-webkit-scrollbar,#repPeriods::-webkit-scrollbar{display:none}
+#filters .chip,#repPeriods .chip{flex:none}
+#filters .fgroup{gap:6px}
+#filters{gap:12px}
+/* Ajustes: cada seção abre e fecha tocando no título */
+section.card.fold > .card-h{cursor:pointer;user-select:none;margin:-4px -4px;padding:4px;border-radius:10px}
+section.card.fold > .card-h:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.card.fold > .card-h::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 6px 4px 4px;transition:transform .2s}
+section.card.fold.closed > .card-h::after{transform:rotate(-45deg);margin-bottom:0}
+section.card.fold.closed > :not(.card-h){display:none!important}
+section.card.fold.closed{gap:0}
+section.card.fold > .card-h small{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
+section.card.fold > .card-h h2{min-width:0}
+#companyView{gap:12px!important}
+/* pixel: fundo quadriculado bem mais suave */
+[data-palette="pixel"] body{background-image:linear-gradient(color-mix(in srgb,var(--line) 3.5%,transparent) 2px,transparent 2px),linear-gradient(90deg,color-mix(in srgb,var(--line) 3.5%,transparent) 2px,transparent 2px)}
+[data-palette="pixel"] .kpi small,[data-palette="pixel"] .pl small,[data-palette="pixel"] .bar .tot small,[data-palette="pixel"] .ttl small{text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
 
 
 </style>
@@ -2145,7 +2185,7 @@ function renderTrashLink(){
   const n=data.trash.size, b=$("#trashLink");
   b.hidden=!n || !(ui.tab==="quote"||ui.tab==="order"); b.textContent=`Lixeira (${n}): ver ou restaurar excluídos`;
 }
-$("#trashLink").addEventListener("click",()=>{ ui.tab="company"; ui.filter="all"; render(); setTimeout(()=>$("#trashCard").scrollIntoView({behavior:"smooth",block:"start"}),60); });
+$("#trashLink").addEventListener("click",()=>{ ui.tab="company"; ui.filter="all"; render(); setTimeout(()=>{ openFold($("#trashCard")); $("#trashCard").scrollIntoView({behavior:"smooth",block:"start"}); },60); });
 let trashConfirm=null;
 function renderTrash(){
   const list=[...data.trash.values()].sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
@@ -2384,6 +2424,25 @@ function refreshPrintCosts(){
     const ps=row.querySelector("[data-psum]"); if(ps) ps.textContent = printArea(it) ? brl(printUnitCost(it,cur))+"/peça" : "";
   });
 }
+
+/* Ajustes: seções que abrem e fecham (o app lembra quais você deixou abertas) */
+const FOLD_KEY="rp_open_sections";
+function foldKey(sec){ return sec.id || (sec.querySelector(".card-h h2")||{}).textContent.trim(); }
+function setFold(sec, open){ sec.classList.toggle("closed", !open); const h=sec.querySelector(":scope > .card-h"); if(h) h.setAttribute("aria-expanded", String(open)); }
+function initFolds(){
+  const saved=ls.get(FOLD_KEY)||[];
+  document.querySelectorAll("#companyView > section.card").forEach(sec=>{
+    const h=sec.querySelector(":scope > .card-h"); if(!h) return;
+    sec.classList.add("fold"); h.setAttribute("role","button"); h.tabIndex=0;
+    setFold(sec, saved.includes(foldKey(sec)));
+    const toggle=e=>{ if(e.type==="keydown" && e.key!=="Enter" && e.key!==" ") return; if(e.target.closest("button,a,input,select")) return; e.preventDefault();
+      const open=sec.classList.contains("closed"); setFold(sec, open);
+      const l=new Set(ls.get(FOLD_KEY)||[]); open? l.add(foldKey(sec)) : l.delete(foldKey(sec)); ls.set(FOLD_KEY,[...l]); };
+    h.addEventListener("click",toggle); h.addEventListener("keydown",toggle);
+  });
+}
+function openFold(sec){ if(sec && sec.classList.contains("fold")) setFold(sec,true); }
+initFolds();
 
 /* ================= Vendedores ================= */
 const DEFAULT_SELLERS=[{id:"s-lucas", name:"Lucas"}];
