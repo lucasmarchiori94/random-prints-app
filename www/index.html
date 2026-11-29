@@ -969,7 +969,7 @@ const PRODUCTS = {
   "Peça 3D":  {tech:"PLA", desc:"Impressão 3D em PLA"},
   "Outro":    {tech:"",           desc:""}
 };
-const TECHS = ["DTF","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","PLA","PETG","ABS","TPU","Outra"];
+const TECHS = ["DTF","DTF UV","Sublimação","Silk","Transfer","Bordado","Laser","Adesivo","PLA","PETG","ABS","TPU","Outra"];
 const STATUS = {
   quote: {rascunho:{l:"Rascunho",c:"gray"}, enviado:{l:"Enviado",c:"blue"}, aguardando:{l:"Aguardando sinal",c:"amber"}, aprovado:{l:"Aprovado",c:"green"}, recusado:{l:"Recusado",c:"red"}, vencido:{l:"Vencido",c:"orange"}},
   order: {producao:{l:"Em produção",c:"blue"}, pronto:{l:"Pronto p/ entrega",c:"violet"}, entregue:{l:"Entregue",c:"green"}, cancelado:{l:"Cancelado",c:"gray"}}
@@ -1450,7 +1450,7 @@ $("#quickAdd").addEventListener("click",e=>{
   const b=e.target.closest("[data-add]"); if(!b) return;
   const pr = b.dataset.add==="outro" ? null : catalog().products.filter(x=>String(x.name||"").trim())[+b.dataset.add];
   cur.items.push(pr ? {id:uid(), product:pr.name, desc:pr.desc||"", tech:pr.tech||"", qty:1, price:num(pr.price)||0, blankCost: num(pr.cost)>0 ? num(pr.cost) : "", cost: num(pr.cost)>0 ? num(pr.cost) : "",
-      print: (num(pr.printW)>0&&num(pr.printH)>0) ? {mat:pr.printMat||defMatId(), gap:0, sizes:[{w:num(pr.printW),h:num(pr.printH)}]} : undefined}
+      print: (num(pr.printW)>0&&num(pr.printH)>0) ? {mat:pr.printMat||matForTech(pr.tech), gap:0, sizes:[{w:num(pr.printW),h:num(pr.printH)}]} : (isUVTech(pr.tech)? {mat:matForTech(pr.tech), gap:0, sizes:[]} : undefined)}
                     : {id:uid(), product:"", desc:"", tech:"", qty:1, price:0, cost:"", newp:true});
   recalcPrints(cur); renderItems(); touch();
   const last=document.querySelector(`#items .item:last-of-type input[data-f="qty"]`); if(last){last.focus();last.select();}
@@ -1493,6 +1493,8 @@ function onItemEdit(e){
       if(!it.tech && pr.tech){ if(!techList().includes(pr.tech)){} fill("tech", pr.tech); }
   } }
   row.querySelector("[data-sub]").textContent = brl(num(it.qty)*num(it.price));
+  if(el.dataset.f==="tech" || (el.dataset.f==="product" && catalogFind(it.product))){ const want=matForTech(it.tech), curm=it.print&&it.print.mat? matById(it.print.mat) : null;
+    if(!is3d(it) && (!curm || (isUVTech(it.tech) !== (curm.unit==="folha")))){ if(!it.print) it.print={mat:want, gap:0, sizes:[]}; else it.print.mat=want; recalcPrints(cur); setTimeout(()=>{ renderItems(); },0); } }
   if(["blankCost","qty"].includes(el.dataset.f)) refreshPrintCosts();
   refreshSupLines();
   if(["product","tech"].includes(el.dataset.f) && (is3d(it)!==was3d || (el.dataset.f==="tech" && is3d(it)))){ if(is3d(it)){ delete it.print; delete it.blankCost; } recalcPrints(cur); setTimeout(()=>{ renderItems(); const d=document.querySelector(`.item[data-id="${CSS.escape(it.id)}"] details.pcalc`); if(d&&is3d(it)) d.open=true; },0); }
@@ -2302,14 +2304,15 @@ function defaultCatalog(){
   old.forEach(x=>{ if(x.name && !products.some(p=>p.name.toLowerCase()===String(x.name).trim().toLowerCase())) products.push({id:uid(), name:x.name, tech:"", desc:"", price:"", cost:x.cost}); });
   return {products, techs:TECHS.slice()};
 }
-function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return with3d(c); return Object.assign(defaultCatalog(),{p3dAdded:true, filAdded:true}); }
+function catalog(){ const c=company().catalog; if(c && Array.isArray(c.products) && Array.isArray(c.techs)) return with3d(c); return Object.assign(defaultCatalog(),{p3dAdded:true, filAdded:true, uvTech:true}); }
 /* materiais de impressão 3D (PLA, PETG, ABS, TPU) entram uma única vez em catálogos já salvos; se você apagar depois, não voltam */
 const FIL_DEF=["PLA","PETG","ABS","TPU"];
-function with3d(c){ if(c.filAdded) return c; const o=clone(c); o.p3dAdded=true; o.filAdded=true;
+function with3d(c){ if(c.filAdded && c.uvTech) return c; if(c.filAdded){ const o=clone(c); o.uvTech=true; if(!o.techs.some(t=>isUVTech(t))){ const i=o.techs.findIndex(t=>String(t).trim()==="DTF"); o.techs.splice(i>=0?i+1:0,0,"DTF UV"); } return o; } const o=clone(c); o.p3dAdded=true; o.filAdded=true;
   let at=o.techs.findIndex(t=>String(t||"").trim()==="Impressão 3D");
   if(at>=0) o.techs.splice(at,1); else { at=o.techs.indexOf("Outra"); if(at<0) at=o.techs.length; }
   FIL_DEF.filter(f=>!o.techs.some(t=>String(t||"").trim().toLowerCase()===f.toLowerCase())).reverse().forEach(f=>o.techs.splice(at,0,f));
   o.products.forEach(x=>{ if(String(x.tech||"").trim()==="Impressão 3D") x.tech="PLA"; });
+  o.uvTech=true; if(!o.techs.some(t=>isUVTech(t))){ const k=o.techs.findIndex(t=>String(t).trim()==="DTF"); o.techs.splice(k>=0?k+1:0,0,"DTF UV"); }
   if(!o.products.some(x=>/3d/i.test(String(x.name||"")) || isFil(x.tech))) o.products.push({id:uid(), name:"Peça 3D", tech:"PLA", desc:"Impressão 3D em PLA", price:"", cost:""});
   return o; }
 function techList(){ return catalog().techs.map(t=>String(t||"").trim()).filter(Boolean); }
@@ -2399,15 +2402,20 @@ $("#vwDel").addEventListener("click",async function(){ if(!viewing) return;
 /* ================= Cálculo da estampa por área ================= */
 function printCfg(){
   const c=company().prints;
-  if(c && Array.isArray(c.materials) && c.materials.length) return c;
-  return {materials:[{id:"dtf", name:"DTF", width:57, length:100, tiers:[{min:0, price:50},{min:10, price:""}]}], tierMode:"auto"};
+  if(c && Array.isArray(c.materials) && c.materials.length) return withUV(c);
+  return {uvAdded:true, materials:[{id:"dtf", name:"DTF", width:57, length:100, tiers:[{min:0, price:50},{min:10, price:""}]}, ...UV_MATS.map(x=>({...x}))], tierMode:"auto"};
 }
+/* DTF UV: comprado em folha (A4, A3), preço por folha */
+const UV_MATS=[{id:"uva4", name:"DTF UV A4", unit:"folha", width:21, length:29.7, sheetPrice:15, freight:0},{id:"uva3", name:"DTF UV A3", unit:"folha", width:29.7, length:42, sheetPrice:25, freight:0}];
+function withUV(c){ if(c.uvAdded) return c; const o=clone(c); o.uvAdded=true; UV_MATS.forEach(u=>{ if(!o.materials.some(m=>m.id===u.id)) o.materials.push({...u}); }); return o; }
+const isUVTech=t=>/\buv\b/i.test(String(t||""));
+function matForTech(tech){ const ms=printCfg().materials; if(isUVTech(tech)){ const u=ms.find(m=>m.unit==="folha" && /uv/i.test(m.name||"")) || ms.find(m=>m.unit==="folha"); if(u) return u.id; } else { const d=ms.find(m=>m.unit!=="folha"); if(d) return d.id; } return ms[0].id; }
 function defMatId(){ return printCfg().materials[0].id; }
 function matById(id){ const m=printCfg().materials; return m.find(x=>x.id===id) || m[0]; }
 function usesCalc(it){ if(is3d(it)) return has3d(it); return !!(it.print && Array.isArray(it.print.sizes) && it.print.sizes.some(z=>num(z.w)>0&&num(z.h)>0)) || (it.blankCost!==undefined && it.blankCost!=="" ); }
 function printArea(it){ if(!it.print||!Array.isArray(it.print.sizes)) return 0; const g=num(it.print.gap); return it.print.sizes.reduce((s2,z)=> (num(z.w)>0&&num(z.h)>0) ? s2+(num(z.w)+g)*(num(z.h)+g) : s2, 0); }
 function sortedTiers(m){ return (m.tiers||[]).map(t=>({min:num(t.min), price:num(t.price)})).filter(t=>t.price>0).sort((a,b)=>a.min-b.min); }
-function metersFor(r, mat){ const w=Math.max(1,num(mat.width)); return (r.items||[]).reduce((s2,it)=> (it.print && (it.print.mat||defMatId())===mat.id) ? s2 + printArea(it)*Math.max(0,num(it.qty))/(w*100) : s2, 0); }
+function metersFor(r, mat){ if(mat.unit==="folha") return 0; const w=Math.max(1,num(mat.width)); return (r.items||[]).reduce((s2,it)=> (it.print && (it.print.mat||defMatId())===mat.id) ? s2 + printArea(it)*Math.max(0,num(it.qty))/(w*100) : s2, 0); }
 function tierFor(mat, meters){
   const ts=sortedTiers(mat); if(!ts.length) return null;
   const mode=printCfg().tierMode||"auto";
@@ -2417,7 +2425,9 @@ function tierFor(mat, meters){
 function tierLabel(mat, t){ const ts=sortedTiers(mat); const nx=ts[t.idx+1]; return t.min>0 ? `acima de ${t.min.toLocaleString("pt-BR")} m` : nx ? `até ${nx.min.toLocaleString("pt-BR")} m` : "preço único"; }
 function printUnitCost(it, r){
   if(!it.print) return 0; const a=printArea(it); if(!a) return 0;
-  const mat=matById(it.print.mat||defMatId()), t=tierFor(mat, metersFor(r, mat)); if(!t) return 0;
+  const mat=matById(it.print.mat||defMatId());
+  if(mat.unit==="folha"){ const sa=num(mat.width)*num(mat.length); return sa>0 ? a/sa*num(mat.sheetPrice) + printFreight(it, r) : 0; }
+  const t=tierFor(mat, metersFor(r, mat)); if(!t) return 0;
   return a/(Math.max(1,num(mat.width))*100)*t.price + printFreight(it, r);
 }
 function recalcPrints(r){
@@ -2429,6 +2439,12 @@ function printFreight(it, r){ if(!it.print) return 0; if(r && hasPropExtra(r)) r
 function printSummary(it, r){
   if(!it.print || !printArea(it)) return "";
   const mat=matById(it.print.mat||defMatId()), m=metersFor(r,mat), t=tierFor(mat,m), a=printArea(it), sheet=num(mat.width)*num(mat.length);
+  if(mat.unit==="folha"){ if(!(num(mat.sheetPrice)>0)) return `<div class="pc-res">Cadastre o preço da folha de ${esc(mat.name)} em Ajustes → Estampa.</div>`;
+    const u=printUnitCost(it,r), pct=sheet? a/sheet*100 : 0, fr=printFreight(it,r), q=num(it.qty)||0, per=sheet&&a? Math.floor(sheet/a) : 0;
+    return `<div class="pc-res"><span class="big">${brl(u)}</span> de estampa por peça<br>
+      ${a.toLocaleString("pt-BR",{maximumFractionDigits:1})} cm² = ${pct.toLocaleString("pt-BR",{maximumFractionDigits:1})}% da folha ${esc(mat.name)} (${num(mat.width).toLocaleString("pt-BR")}×${num(mat.length).toLocaleString("pt-BR")} cm) de ${brl(num(mat.sheetPrice))}<br>
+      ${per?`Cabem cerca de ${per} estampa${per>1?"s":""} por folha<br>`:""}${fr>0?`Impressão ${brl(u-fr)} + frete ${brl(fr)}<br>`:""}
+      ${q} peça${q===1?"":"s"}: <b>${brl(u*q)}</b> de estampa${q&&per?` · cerca de ${Math.ceil(q/per)} folha${Math.ceil(q/per)>1?"s":""}`:""}</div>`; }
   if(!t) return `<div class="pc-res">Cadastre o preço do metro de ${esc(mat.name)} em Ajustes → Estampa.</div>`;
   const pct=sheet? a/sheet*100 : 0, unit=printUnitCost(it,r);
   return `<div class="pc-res"><span class="big">${brl(unit)}</span> de estampa por peça<br>
@@ -2439,11 +2455,11 @@ function printSummary(it, r){
 }
 function printCalcHTML(it){
   if(is3d(it)) return p3dCalcHTML(it);
-  const p=it.print||{mat:defMatId(), gap:0, sizes:[]}, sizes=(p.sizes&&p.sizes.length)?p.sizes:[{w:"",h:""}];
+  const p=it.print||{mat:matForTech(it.tech), gap:0, sizes:[]}, sizes=(p.sizes&&p.sizes.length)?p.sizes:[{w:"",h:""}];
   const mats=printCfg().materials, has=!!printArea(it);
   return `<details class="pcalc" ${has?"open":""}><summary>${svg2(RULER_D)} Calcular estampa<span class="pc-sum" data-psum>${has?brl(printUnitCost(it,cur))+"/peça":""}</span></summary>
     <div class="pc-body">
-      ${mats.length>1?`<label class="f"><span>Material</span><select data-pf="mat">${mats.map(m=>`<option value="${esc(m.id)}" ${m.id===(p.mat||defMatId())?"selected":""}>${esc(m.name)} (${num(m.width)}×${num(m.length)} cm)</option>`).join("")}</select></label>`:`<small style="color:var(--muted)">${esc(mats[0].name)}, folha ${num(mats[0].width)}×${num(mats[0].length)} cm</small>`}
+      ${mats.length>1?`<label class="f"><span>Material</span><select data-pf="mat">${mats.map(m=>`<option value="${esc(m.id)}" ${m.id===(p.mat||defMatId())?"selected":""}>${esc(m.name)} (${num(m.width).toLocaleString("pt-BR")}×${num(m.length).toLocaleString("pt-BR")} cm${m.unit==="folha"?` · ${brl(num(m.sheetPrice))} a folha`:""})</option>`).join("")}</select></label>`:`<small style="color:var(--muted)">${esc(mats[0].name)}, folha ${num(mats[0].width)}×${num(mats[0].length)} cm</small>`}
       <div class="sublbl" style="margin:0">Tamanho de cada estampa na peça (cm)</div>
       ${sizes.map((z,i)=>`<div class="psz" data-szi="${i}"><input data-ps="w" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(z.w??"")}" placeholder="Largura" aria-label="Largura em cm"><span>×</span><input data-ps="h" type="number" min="0" step="0.5" inputmode="decimal" value="${esc(z.h??"")}" placeholder="Altura" aria-label="Altura em cm"><span>cm</span><button type="button" class="icon-btn" data-pdelsz aria-label="Remover estampa">✕</button></div>`).join("")}
       <button type="button" class="linkbtn" data-padd style="align-self:flex-start">+ Outra estampa na mesma peça (ex.: costas)</button>
@@ -2452,7 +2468,7 @@ function printCalcHTML(it){
     </div></details>`;
 }
 const RULER_D='<path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>';
-function ensurePrint(it){ if(!it.print) it.print={mat:defMatId(), gap:0, sizes:[]}; if(!Array.isArray(it.print.sizes)) it.print.sizes=[]; return it.print; }
+function ensurePrint(it){ if(!it.print) it.print={mat:matForTech(it.tech), gap:0, sizes:[]}; if(!Array.isArray(it.print.sizes)) it.print.sizes=[]; return it.print; }
 function onPrintEdit(el,row){
   const it=cur.items.find(x=>x.id===row.dataset.id); if(!it) return; const p=ensurePrint(it);
   if(el.dataset.ps!==undefined){ const i=+el.closest("[data-szi]").dataset.szi; while(p.sizes.length<=i) p.sizes.push({w:"",h:""}); p.sizes[i][el.dataset.ps]=el.value; }
@@ -2675,16 +2691,18 @@ function renderPrintCfg(){
   $("#printMats").innerHTML = c.materials.map((m,mi)=>`<div class="mcard" data-mi="${mi}">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font-size:12px;letter-spacing:.06em;color:var(--accent2)">MATERIAL ${mi+1}</b>${c.materials.length>1?`<button type="button" class="icon-btn" data-mdel>Apagar</button>`:""}</div>
       <div class="grid"><label class="f full"><span>Nome</span><input data-mk="name" value="${esc(m.name||"")}" placeholder="Ex.: DTF"></label>
+        <label class="f full"><span>Como você compra</span><select data-mk="unit"><option value="metro" ${m.unit!=="folha"?"selected":""}>Por metro (rolo, ex.: DTF)</option><option value="folha" ${m.unit==="folha"?"selected":""}>Por folha (ex.: DTF UV A4 ou A3)</option></select></label>
         <label class="f"><span>Largura da folha (cm)</span><input data-mk="width" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(m.width??"")}"></label>
         <label class="f"><span>Comprimento da folha (cm)</span><input data-mk="length" type="number" min="1" step="0.5" inputmode="decimal" value="${esc(m.length??"")}"></label>
         <label class="f full"><span>Frete para receber a folha (motoboy/Uber, R$)</span><input data-mk="freight" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(matFreight(m))}" placeholder="0,00"></label></div>
       <small style="color:var(--muted);margin-top:-4px">O frete é dividido pelo tamanho da estampa: uma estampa que ocupa 2% da folha leva 2% do frete.</small>
-      <div class="sublbl" style="margin:0">Preço por metro (faixas de quantidade)</div>
+      ${m.unit==="folha" ? `<label class="f"><span>Preço da folha (R$)</span><input data-mk="sheetPrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(m.sheetPrice??"")}" placeholder="Ex.: 15,00"></label>
+      <small style="color:var(--muted)">Folha de ${num(m.width).toLocaleString("pt-BR")}×${num(m.length).toLocaleString("pt-BR")} cm = ${(num(m.width)*num(m.length)).toLocaleString("pt-BR",{maximumFractionDigits:1})} cm². Ex.: estampa 7×7 cm = ${num(m.width)*num(m.length)?(49/(num(m.width)*num(m.length))*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"—"}% da folha${num(m.sheetPrice)&&num(m.width)*num(m.length)?` ≈ ${brl(49/(num(m.width)*num(m.length))*num(m.sheetPrice))}`:""}. O preço muda de fornecedor para fornecedor: atualize aqui quando trocar.</small>` : `<div class="sublbl" style="margin:0">Preço por metro (faixas de quantidade)</div>
       ${(m.tiers||[]).map((t,ti)=>`<div class="tier" data-ti="${ti}"><span>${ti===0?"De":"A partir de"}</span><input data-tk="min" type="number" min="0" step="1" inputmode="decimal" value="${esc(t.min??0)}" ${ti===0?"readonly":""} aria-label="Metros mínimos"><span>m: R$</span><input data-tk="price" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(t.price??"")}" placeholder="${ti===0?"50,00":"Preço menor"}" aria-label="Preço por metro"><button type="button" class="icon-btn" data-tdel ${ti===0?"hidden":""} aria-label="Remover faixa">✕</button></div>`).join("")}
       <button type="button" class="linkbtn" data-tadd style="align-self:flex-start">+ Outra faixa de preço</button>
-      <small style="color:var(--muted)">Folha de ${num(m.width)}×${num(m.length)} cm = ${(num(m.width)*num(m.length)).toLocaleString("pt-BR")} cm². Ex.: estampa 30×40 cm = ${num(m.width)*num(m.length)?((1200/(num(m.width)*num(m.length)))*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"—"}% da folha${num((m.tiers||[])[0]?.price)?` ≈ ${brl(1200/(Math.max(1,num(m.width))*100)*num(m.tiers[0].price))}`:""}.</small>
+      <small style="color:var(--muted)">Folha de ${num(m.width)}×${num(m.length)} cm = ${(num(m.width)*num(m.length)).toLocaleString("pt-BR")} cm². Ex.: estampa 30×40 cm = ${num(m.width)*num(m.length)?((1200/(num(m.width)*num(m.length)))*100).toLocaleString("pt-BR",{maximumFractionDigits:1}):"—"}% da folha${num((m.tiers||[])[0]?.price)?` ≈ ${brl(1200/(Math.max(1,num(m.width))*100)*num(m.tiers[0].price))}`:""}.</small>`}
     </div>`).join("");
-  const m0=c.materials[0], ts=sortedTiers(m0);
+  const m0=c.materials.find(m=>m.unit!=="folha")||c.materials[0], ts=sortedTiers(m0);
   $("#tierMode").innerHTML = `<option value="auto" ${(c.tierMode||"auto")==="auto"?"selected":""}>Automática: pelo total de metros de cada pedido</option>` +
     ts.map((t,i)=>`<option value="${i}" ${String(c.tierMode)===String(i)?"selected":""}>Sempre ${brl(t.price)}/m (${tierLabel(m0,{...t,idx:i})})</option>`).join("");
 }
