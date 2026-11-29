@@ -710,6 +710,11 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
   <div id="editView" hidden style="display:flex;flex-direction:column;gap:14px">
     <section class="card status-card" id="statusCard"></section>
 
+    <section class="card" id="sellerBox" style="flex-direction:row;align-items:center;gap:12px;padding:12px 16px">
+      <span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5c.9-4 3.6-6 7-6s6.1 2 7 6"/><path d="m12 14.5-1.2 2.5L12 20l1.2-3z"/></svg></span>
+      <label class="f" style="flex:1"><span>Vendedor</span><select id="q_seller" data-q="seller" aria-label="Vendedor"></select></label>
+    </section>
+
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Cliente e datas</h2><small id="dateLabel"></small></div>
       <div class="grid stack">
@@ -721,7 +726,6 @@ input[readonly]{background:var(--field)!important;color:var(--muted)}
         <label class="f"><span id="lblDate">Data de emissão</span><input id="q_date" data-q="date" type="date"></label>
         <label class="f" id="validWrap"><span>Validade (dias)</span><input id="q_valid" data-q="validDays" type="number" min="1" step="1" inputmode="numeric"></label>
         <label class="f"><span>Data de entrega</span><input id="q_delivery" data-q="deliveryDate" type="date"></label>
-        <label class="f full"><span>Vendedor</span><select id="q_seller" data-q="seller"></select></label>
       </div>
     </section>
 
