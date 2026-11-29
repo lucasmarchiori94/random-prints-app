@@ -1317,7 +1317,7 @@ $("#quickAdd").addEventListener("click",e=>{
   const pr = b.dataset.add==="outro" ? null : catalog().products.filter(x=>String(x.name||"").trim())[+b.dataset.add];
   cur.items.push(pr ? {id:uid(), product:pr.name, desc:pr.desc||"", tech:pr.tech||"", qty:1, price:num(pr.price)||0, blankCost: num(pr.cost)>0 ? num(pr.cost) : "", cost: num(pr.cost)>0 ? num(pr.cost) : "",
       print: (num(pr.printW)>0&&num(pr.printH)>0) ? {mat:pr.printMat||defMatId(), gap:0, sizes:[{w:num(pr.printW),h:num(pr.printH)}]} : undefined}
-                    : {id:uid(), product:"", desc:"", tech:"", qty:1, price:0, cost:""});
+                    : {id:uid(), product:"", desc:"", tech:"", qty:1, price:0, cost:"", newp:true});
   recalcPrints(cur); renderItems(); touch();
   const last=document.querySelector(`#items .item:last-of-type input[data-f="qty"]`); if(last){last.focus();last.select();}
 });
@@ -1361,6 +1361,20 @@ function onItemEdit(e){
   touch();
 }
 $("#items").addEventListener("input",onItemEdit);
+/* item feito pelo "Outro": vira produto salvo (com técnica, descrição, preço, custo e tamanho da estampa) */
+function syncNewProduct(it, create){
+  if(!it || !it.newp) return; const name=String(it.product||"").trim(); if(!name) return;
+  const c=catData(); let pr=it.catId ? c.products.find(x=>x.id===it.catId) : null;
+  if(!pr){ if(!create) return; const ex=c.products.find(x=>String(x.name||"").trim().toLowerCase()===name.toLowerCase()); if(ex){ it.newp=false; return; }
+    pr={id:uid(), name, tech:"", desc:"", price:"", cost:""}; c.products.push(pr); it.catId=pr.id; toast(`“${name}” salvo nos produtos. Na próxima é só tocar no atalho.`); }
+  pr.name=name; pr.tech=it.tech||""; pr.desc=it.desc||""; pr.price=num(it.price)>0?num(it.price):"";
+  const bc = (it.blankCost!==undefined && it.blankCost!=="") ? num(it.blankCost) : (!usesCalc(it) ? num(it.cost) : 0); pr.cost = bc>0 ? bc : "";
+  const z=it.print && Array.isArray(it.print.sizes) ? it.print.sizes.find(z=>num(z.w)>0&&num(z.h)>0) : null;
+  if(z && !is3d(it)){ pr.printW=num(z.w); pr.printH=num(z.h); pr.printMat=it.print.mat||defMatId(); } else { delete pr.printW; delete pr.printH; delete pr.printMat; }
+  saveCompany(); renderQuickAdd();
+}
+$("#items").addEventListener("change",e=>{ const el=e.target, row=el.closest(".item"); if(!row) return; const it=cur.items.find(x=>x.id===row.dataset.id); if(!it||!it.newp) return;
+  syncNewProduct(it, el.dataset.f==="product" || !!it.catId || !!String(it.product||"").trim()); });
 $("#items").addEventListener("change",e=>{ if(e.target.tagName==="SELECT") onItemEdit(e); });
 $("#items").addEventListener("click",e=>{
   if(e.target.closest("[data-padd],[data-pdelsz]")){ onPrintClick(e); return; }
