@@ -601,6 +601,21 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 .item .row-h .sub{color:var(--ic,var(--ink))}
 [data-palette="vidro"] .item{background:color-mix(in srgb,var(--ic,var(--accent)) 10%,var(--glass-in))}
 [data-palette="pixel"] .item{border-left:6px solid var(--ic)}
+.dfbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:-6px}
+.dfbar .chip svg{width:16px;height:16px}
+.dfpanel{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.dfpanel .seg{grid-template-columns:1fr 1fr}
+[data-palette="vidro"] .dfpanel{background:var(--glass)}
+label.f:has(> .ac){position:relative}
+.ac{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:4;background:var(--ac-bg,var(--surface));color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.22);max-height:280px;overflow:auto;padding:4px;display:flex;flex-direction:column}
+.ac[hidden]{display:none}
+.ac-i{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:9px;min-height:44px}
+.ac-i b{font-weight:700;font-size:15.5px;color:var(--ink)}
+.ac-i small{font-size:13px;color:var(--muted)}
+.ac-i:hover,.ac-i:focus-visible{background:var(--accent-soft)}
+.ac-i + .ac-i{border-top:1px solid var(--line)}
+[data-palette="vidro"]{--ac-bg:var(--glass-solid)}
+[data-palette="pixel"] .ac{border:2px solid var(--line);box-shadow:4px 4px 0 var(--line)}
 .btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
 /* ===== leitura tranquila: mais respiro, menos peso visual, menos maiúsculas (vale para todos os temas) ===== */
 body{line-height:1.55}
@@ -674,7 +689,16 @@ section.card.fold > .card-h h2{min-width:0}
   <div id="listView" hidden style="display:flex;flex-direction:column;gap:14px">
     <div class="alerts" id="alerts"></div>
     <div class="kpis" id="kpis"></div>
-    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Buscar por cliente, evento ou número" aria-label="Buscar"></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Buscar por cliente, número ou data (25/11)" aria-label="Buscar"></div>
+    <div class="dfbar">
+      <button type="button" class="chip" id="dfToggle" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span id="dfLabel">Filtrar por data</span></button>
+      <button type="button" class="linkbtn" id="dfClear" hidden>Limpar data</button>
+    </div>
+    <div class="dfpanel" id="dfPanel" hidden>
+      <div class="seg" id="dfField" role="group" aria-label="Qual data"><button type="button" class="seg-b" data-dff="date">Data de emissão</button><button type="button" class="seg-b" data-dff="deliveryDate">Data de entrega</button></div>
+      <div class="chips" id="dfQuick"><button type="button" class="chip" data-dq="today">Hoje</button><button type="button" class="chip" data-dq="week">Últimos 7 dias</button><button type="button" class="chip" data-dq="month">Este mês</button><button type="button" class="chip" data-dq="lastmonth">Mês passado</button></div>
+      <div class="grid"><label class="f"><span>De</span><input type="date" id="dfFrom"></label><label class="f"><span>Até</span><input type="date" id="dfTo"></label></div>
+    </div>
     <div class="chips" id="filters"></div>
     <div class="list" id="list"></div>
     <button type="button" class="linkbtn" id="trashLink" hidden></button>
@@ -856,8 +880,8 @@ section.card.fold > .card-h h2{min-width:0}
     <section class="card">
       <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Cliente e datas</h2><small id="dateLabel"></small></div>
       <div class="grid stack">
-        <label class="f full"><span>Nome do cliente</span><input id="cl_name" data-q="clientName" placeholder="Ex.: Maria Oliveira" list="cliList" autocomplete="off"><datalist id="cliList"></datalist></label>
-        <label class="f"><span>Telefone / WhatsApp</span><input id="cl_phone" data-q="clientPhone" inputmode="tel" list="cliPhones" autocomplete="off"><datalist id="cliPhones"></datalist></label>
+        <label class="f full"><span>Nome do cliente</span><input id="cl_name" data-q="clientName" placeholder="Ex.: Maria Oliveira" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="ac" id="acName" role="listbox" hidden></div></label>
+        <label class="f"><span>Telefone / WhatsApp</span><input id="cl_phone" data-q="clientPhone" inputmode="tel" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><div class="ac" id="acPhone" role="listbox" hidden></div></label>
         <small id="cliHint" class="full" style="color:var(--accent);font-weight:700;margin-top:-4px" hidden></small>
         <label class="f"><span>Empresa / evento</span><input id="cl_event" data-q="clientEvent" placeholder="Ex.: Aniversário 15 anos"></label>
         <label class="f"><span id="lblNum">Nº do orçamento</span><input id="q_num" data-q="number" type="number" min="1" step="1" inputmode="numeric"></label>
@@ -1198,7 +1222,7 @@ function flush(){
 function setSaved(t){ $("#editSave").textContent=t; }
 
 /* ================= Navegação ================= */
-const ui = {tab:"quote", view:"list", kind:"quote", filter:"all", payf:"all", search:""};
+const ui = {tab:"quote", view:"list", kind:"quote", filter:"all", payf:"all", search:"", df:{field:"date", from:"", to:""}};
 let cur=null, curIsNew=false;
 
 function render(){
@@ -1299,7 +1323,7 @@ function renderList(){
       Object.entries(PAYF).map(([kk,x])=>`<button type="button" class="chip st s-${kk==="due"?"orange":PAY[kk].c}" data-pf="${kk}" aria-pressed="${ui.payf===kk}">${x.l} <span class="n">${all.filter(x.f).length}</span></button>`).join("")}</div></div>`;
   }
   const q=ui.search.trim().toLowerCase();
-  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(SPECIAL[ui.filter]&&SPECIAL[ui.filter].f(r))) && payOk(r) && (!q || [r.clientName,r.clientEvent,r.seller,pad(r.number)].join(" ").toLowerCase().includes(q)));
+  const rows=all.filter(r=> (ui.filter==="all"||r.status===ui.filter||(SPECIAL[ui.filter]&&SPECIAL[ui.filter].f(r))) && payOk(r) && dateOk(r) && (!q || [r.clientName,r.clientEvent,r.seller,pad(r.number),fmtDate(r.date),fmtDate(r.deliveryDate)].join(" ").toLowerCase().includes(q)));
   if(SPECIAL[ui.filter]&&SPECIAL[ui.filter].byExp) rows.sort((a,b)=> expiresOn(a)<expiresOn(b)?-1:1);
   if(SPECIAL[ui.filter]&&SPECIAL[ui.filter].byDelivery) rows.sort((a,b)=> a.deliveryDate<b.deliveryDate?-1:a.deliveryDate>b.deliveryDate?1:0);
   const box=$("#list");
@@ -1326,6 +1350,26 @@ $("#filters").addEventListener("click",e=>{ const pf=e.target.closest("[data-pf]
 function kpiFilter(e){ const t=e.target.closest("[data-kf]"); if(!t) return; if(e.type==="keydown"&&e.key!=="Enter"&&e.key!==" ") return; e.preventDefault(); const kf=t.dataset.kf; if(kf.startsWith("pay:")){ ui.filter="all"; ui.payf=kf.slice(4); } else { ui.filter=kf; ui.payf="all"; } renderList(); $("#list").scrollIntoView({behavior:"smooth",block:"start"}); }
 $("#kpis").addEventListener("click",kpiFilter); $("#kpis").addEventListener("keydown",kpiFilter);
 $("#search").addEventListener("input",e=>{ ui.search=e.target.value; renderList(); });
+/* filtro por data */
+function dateOk(r){ const f=ui.df; if(!f.from && !f.to) return true; const d=String(r[f.field]||"").slice(0,10); if(!d) return false; return (!f.from || d>=f.from) && (!f.to || d<=f.to); }
+function renderDateFilter(){ const f=ui.df, on=!!(f.from||f.to);
+  document.querySelectorAll("#dfField [data-dff]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dff===f.field)));
+  $("#dfFrom").value=f.from; $("#dfTo").value=f.to;
+  const nm=f.field==="date"?"Emissão":"Entrega";
+  $("#dfLabel").textContent = on ? `${nm}: ${f.from?fmtDate(f.from):"…"} até ${f.to?fmtDate(f.to):"…"}` : "Filtrar por data";
+  $("#dfToggle").setAttribute("aria-pressed", String(on)); $("#dfClear").hidden=!on; }
+$("#dfToggle").addEventListener("click",()=>{ const p=$("#dfPanel"); p.hidden=!p.hidden; $("#dfToggle").setAttribute("aria-expanded", String(!p.hidden)); renderDateFilter(); });
+$("#dfField").addEventListener("click",e=>{ const b=e.target.closest("[data-dff]"); if(!b) return; ui.df.field=b.dataset.dff; renderDateFilter(); renderList(); });
+$("#dfFrom").addEventListener("change",e=>{ ui.df.from=e.target.value; renderDateFilter(); renderList(); });
+$("#dfTo").addEventListener("change",e=>{ ui.df.to=e.target.value; renderDateFilter(); renderList(); });
+$("#dfQuick").addEventListener("click",e=>{ const b=e.target.closest("[data-dq]"); if(!b) return; const t=today(), d=new Date(t+"T12:00:00"); const iso=x=>{ const y=new Date(x); y.setMinutes(y.getMinutes()-y.getTimezoneOffset()); return y.toISOString().slice(0,10); };
+  let from=t, to=t;
+  if(b.dataset.dq==="week"){ const a=new Date(d); a.setDate(a.getDate()-6); from=iso(a); }
+  if(b.dataset.dq==="month"){ from=t.slice(0,8)+"01"; }
+  if(b.dataset.dq==="lastmonth"){ const a=new Date(d.getFullYear(), d.getMonth()-1, 1, 12), z=new Date(d.getFullYear(), d.getMonth(), 0, 12); from=iso(a); to=iso(z); }
+  ui.df.from=from; ui.df.to=to; renderDateFilter(); renderList(); });
+$("#dfClear").addEventListener("click",()=>{ ui.df.from=""; ui.df.to=""; renderDateFilter(); renderList(); });
+renderDateFilter();
 $("#list").addEventListener("click",e=>{ const b=e.target.closest("[data-open]"); if(b) openRecord(ui.tab, b.dataset.open); });
 $("#newQuote").addEventListener("click",()=>{
   cur = {id:uid(), kind:"quote", number:nextNumber("quote"), date:today(), deliveryDate:"", validDays:7, clientName:"", clientPhone:"", clientEvent:"", seller:deviceSeller(), items:[],
@@ -2585,8 +2629,7 @@ function findClient(name, phone){
 }
 function renderCliLists(){
   const l=clientsAll(null, cur&&cur.id).filter(c=>String(c.name).trim());
-  $("#cliList").innerHTML=l.map(c=>`<option value="${esc(c.name)}">${esc([c.phone,c.event].filter(Boolean).join(" · "))}</option>`).join("");
-  $("#cliPhones").innerHTML=l.filter(c=>c.phone).map(c=>`<option value="${esc(c.phone)}">${esc(c.name)}</option>`).join("");
+  acHide($("#acName")); acHide($("#acPhone"));
 }
 function fillClient(c, from){
   if(!c||!cur) return false;
@@ -2604,6 +2647,28 @@ $("#cl_name").addEventListener("input",e=>{ const c=findClient(e.target.value,nu
   else if(h) h.hidden=true; });
 $("#cl_name").addEventListener("change",e=>{ const c=findClient(e.target.value,null); if(c && e.target.value!==c.name){ e.target.value=c.name; cur.clientName=c.name; touch(); } });
 $("#cl_phone").addEventListener("input",e=>{ const c=findClient(null,e.target.value); if(c && !String(cur.clientName||"").trim()) fillClient(c,"phone"); });
+
+/* lista de sugestões de clientes (feita pelo app, sempre opaca e legível em qualquer tema) */
+function acHide(box){ if(!box) return; box.hidden=true; box.innerHTML=""; const i=box.previousElementSibling; if(i) i.setAttribute("aria-expanded","false"); }
+function acShow(input, box, mode){
+  const q=input.value.trim(); if(!q){ acHide(box); return; }
+  const k=cliKey(q), d=phoneDigits(q);
+  const l=clientsAll(null, cur&&cur.id).filter(c=>String(c.name).trim()).filter(c=> mode==="phone" ? (d.length>=2 && phoneDigits(c.phone).includes(d)) : (cliKey(c.name).includes(k) || (d.length>=3 && phoneDigits(c.phone).includes(d))));
+  if(!l.length || (l.length===1 && (mode==="phone" ? phoneDigits(l[0].phone)===d : cliKey(l[0].name)===k))){ acHide(box); return; }
+  l.sort((a,b)=> (cliKey(a.name).startsWith(k)?0:1)-(cliKey(b.name).startsWith(k)?0:1) || (b.last||0)-(a.last||0));
+  box.innerHTML = l.slice(0,6).map((c,i)=>`<button type="button" role="option" class="ac-i" data-ai="${i}"><b>${esc(c.name)}</b><small>${esc([c.phone,c.event].filter(Boolean).join(" · ")||"sem telefone")}</small></button>`).join("");
+  box._items=l.slice(0,6); box.hidden=false; input.setAttribute("aria-expanded","true");
+}
+[["#cl_name","#acName","name"],["#cl_phone","#acPhone","phone"]].forEach(([iSel,bSel,mode])=>{
+  const input=$(iSel), box=$(bSel);
+  input.addEventListener("input",()=>acShow(input,box,mode));
+  input.addEventListener("focus",()=>acShow(input,box,mode));
+  input.addEventListener("blur",()=>setTimeout(()=>acHide(box),150));
+  input.addEventListener("keydown",e=>{ if(e.key==="Escape") acHide(box); });
+  box.addEventListener("pointerdown",e=>e.preventDefault());
+  box.addEventListener("click",e=>{ const b=e.target.closest("[data-ai]"); if(!b) return; const c=box._items[+b.dataset.ai]; acHide(box); if(!c) return;
+    cur.clientName=c.name; $("#cl_name").value=c.name; fillClient(c,"pick"); touch(); });
+});
 
 /* Ajustes: lista de clientes */
 function cliData(){ if(!coEdit) coEdit=company(); if(!Array.isArray(coEdit.clients)) coEdit.clients=clone(cliStore(coEdit).list); if(!coEdit.clientsHidden||typeof coEdit.clientsHidden!=="object") coEdit.clientsHidden={}; return coEdit; }
