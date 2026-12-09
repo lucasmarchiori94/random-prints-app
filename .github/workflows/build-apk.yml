@@ -6,6 +6,9 @@ on:
     paths-ignore:
       - 'financas/**'
       - '.github/workflows/build-financas.yml'
+      - 'README.md'
+      - 'CLAUDE.md'
+      - 'docs/**'
   workflow_dispatch: {}
 
 permissions:
