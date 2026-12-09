@@ -6,6 +6,8 @@ App de celular da **Random Prints Personalizados** (Rio de Janeiro – RJ), empr
 
 ## Estado atual
 
+- **Branch:** este trabalho fica na branch **`versao-2.0`** (com login e sincronização). A `main` é a versão estável 1.x, sem contas de usuário — não misture as duas; mudanças do 2.0 vão só nesta branch.
+
 - Versão **2.0**, app separado da linha 1.x: `appId` **`br.com.randomprints.gestao2`**, nome "Random Prints 2.0" (`capacitor.config.json`). Não volte para `br.com.randomprints.gestao` (é o app antigo, que continua instalado no celular dele).
 - O número da versão fica no arquivo `VERSION` (hoje `2.0`); o `versionCode` é o número do build do GitHub Actions.
 - Os dados do app antigo passam para o 2.0 por Ajustes → Exportar/Importar backup (JSON).
@@ -30,7 +32,7 @@ Stack: Capacitor 6.1.2, `@capacitor/local-notifications`, html2canvas 1.4.1, jsP
 
 ## Como gerar e entregar o APK
 
-O build roda no GitHub Actions a cada push na `main` (o ambiente local pode não ter Android SDK). Depois do push:
+O build roda no GitHub Actions a cada push na branch `versao-2.0` (o ambiente local pode não ter Android SDK). Depois do push:
 1. Acompanhe o workflow "Gerar APK" até terminar (`gh run watch` ou API).
 2. Baixe `RandomPrints-<VERSION>.apk` da release criada e entregue ao Lucas.
 3. Atualizações do 2.0 instalam por cima sem perder dados (mesma assinatura e mesmo appId).
@@ -89,5 +91,5 @@ Regras do Firestore (com o e-mail do dono): leitura/escrita em quotes, orders, t
 - Mudanças vão em `www/index.html`. Siga os padrões existentes (funções `render*`, `$()`, `esc()` para todo texto vindo de dados, `brl()` para dinheiro, `num()`, `ls.get/set`, `toast()`, `persist()`); não introduza frameworks nem build de JS.
 - Se a mudança também valer para a versão web, aplique o mesmo trecho em `web/index.html` (só o `<head>` difere).
 - Teste antes de entregar: abra `www/index.html` no Playwright (Chromium) em 390×844 e 360px, modo claro e escuro, alguns temas (Vidro, Pixel, Preto e laranja), e confira: sem erros no console, nada passando da largura (`document.documentElement.scrollWidth`), fluxo mexido funcionando. Para sincronização use `tests/sync.test.js`.
-- Commits pequenos e descritivos em português; push na `main` gera o APK.
+- Commits pequenos e descritivos em português; push na branch `versao-2.0` gera o APK 2.0 (release `v2.0.<build>`).
 - Ao responder ao Lucas: diga o que mudou e como usar, em poucas frases simples, e entregue o APK.

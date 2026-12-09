@@ -2,7 +2,7 @@ name: Gerar APK
 
 on:
   push:
-    branches: [main]
+    branches: [versao-2.0]
     paths-ignore:
       - 'financas/**'
       - '.github/workflows/build-financas.yml'
