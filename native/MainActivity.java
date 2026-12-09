@@ -1,4 +1,4 @@
-package br.com.randomprints.gestao;
+package br.com.randomprints.gestao2;
 
 import android.os.Bundle;
 

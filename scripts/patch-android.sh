@@ -2,7 +2,7 @@
 # Ajusta o projeto Android gerado pelo Capacitor.
 set -euo pipefail
 
-PKG_DIR=android/app/src/main/java/br/com/randomprints/gestao
+PKG_DIR=android/app/src/main/java/br/com/randomprints/gestao2
 mkdir -p "$PKG_DIR"
 cp native/MainActivity.java "$PKG_DIR/MainActivity.java"
 cp native/RPNativePlugin.java "$PKG_DIR/RPNativePlugin.java"
@@ -37,7 +37,7 @@ fi
 # Versão do app = número do build
 RUN="${GITHUB_RUN_NUMBER:-1}"
 sed -i -E "s/versionCode [0-9]+/versionCode ${RUN}/" android/app/build.gradle
-sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.${RUN}\"/" android/app/build.gradle
+sed -i -E "s/versionName \"[^\"]*\"/versionName \"$(cat VERSION)\"/" android/app/build.gradle
 
 # Mesma assinatura em todos os builds, para atualizar o app sem perder os dados
 mkdir -p ~/.android

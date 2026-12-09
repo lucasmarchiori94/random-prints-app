@@ -52,17 +52,19 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Renomear APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk RandomPrints.apk
+        run: |
+          echo "APP_VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "RandomPrints-$(cat VERSION).apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: RandomPrints-apk
-          path: RandomPrints.apk
+          path: RandomPrints-*.apk
 
       - name: Publicar versão
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: Random Prints 1.${{ github.run_number }}
-          body: App de gestão da Random Prints. Baixe o arquivo RandomPrints.apk no celular e instale.
-          files: RandomPrints.apk
+          tag_name: v${{ env.APP_VERSION }}.${{ github.run_number }}
+          name: Random Prints ${{ env.APP_VERSION }} (build ${{ github.run_number }})
+          body: App de gestão da Random Prints. Baixe o arquivo RandomPrints-${{ env.APP_VERSION }}.apk no celular e instale.
+          files: RandomPrints-*.apk
