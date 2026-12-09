@@ -1,4 +1,4 @@
-# Random Prints 2.0 — app de gestão (Android)
+# Random Prints — app de gestão (Android) · versão estável
 
 App de celular da **Random Prints Personalizados** (Rio de Janeiro – RJ), empresa de produtos personalizados: camisetas e vestuário (DTF), canecas/copos/garrafas (sublimação e DTF UV), eco bags, peças impressas em 3D (Bambu Lab A1, PLA/PETG/ABS/TPU) e outros. Dono: Lucas. Ele usa o app no celular Android, fala português do Brasil e não é programador: explique em linguagem simples, sem jargão, e entregue sempre um APK novo para instalar.
 
@@ -6,34 +6,31 @@ App de celular da **Random Prints Personalizados** (Rio de Janeiro – RJ), empr
 
 ## Estado atual
 
-- Versão **2.0**, app separado da linha 1.x: `appId` **`br.com.randomprints.gestao2`**, nome "Random Prints 2.0" (`capacitor.config.json`). Não volte para `br.com.randomprints.gestao` (é o app antigo, que continua instalado no celular dele).
-- O número da versão fica no arquivo `VERSION` (hoje `2.0`); o `versionCode` é o número do build do GitHub Actions.
-- Os dados do app antigo passam para o 2.0 por Ajustes → Exportar/Importar backup (JSON).
+- **Branch `main` = versão estável 1.x, sem contas de usuário**: os dados ficam só no celular (com backup em JSON). `appId` **`br.com.randomprints.gestao`**, nome "Random Prints". Cada push na `main` gera o APK 1.x (release `v1.<build>`, arquivo `RandomPrints.apk`), que atualiza por cima do app instalado sem perder dados.
+- A versão com login e sincronização entre aparelhos (Firebase) fica na branch **`versao-2.0`** (app separado `br.com.randomprints.gestao2`). Não traga login/sincronização para a `main`; correções que valem para as duas versões devem ser aplicadas nas duas branches.
 
 ## Estrutura do repositório
 
 | Caminho | O que é |
 |---|---|
 | `www/index.html` | **O app inteiro**: um único HTML (~325 KB) com CSS e JS embutidos. É aqui que quase tudo muda. |
-| `www/vendor/` | Gerado no build (`scripts/prepare-www.sh`): html2canvas, jsPDF, Firebase compat (app/auth/firestore), fontes. Não versionado. |
-| `native/MainActivity.java`, `native/RPNativePlugin.java` | Plugin nativo `RPNative` (pacote `br.com.randomprints.gestao2`): `saveFile` (salva em Downloads/Random Prints via MediaStore), `shareFile`, `shareWhatsApp` (com `jid` e app `com.whatsapp`/`com.whatsapp.w4b`), `listWhatsApp`, `exitApp`. MainActivity registra o plugin e manda o botão Voltar como evento JS `rpback`. |
+| `www/vendor/` | Gerado no build (`scripts/prepare-www.sh`): html2canvas, jsPDF, fontes. Não versionado. |
+| `native/MainActivity.java`, `native/RPNativePlugin.java` | Plugin nativo `RPNative` (pacote `br.com.randomprints.gestao`): `saveFile` (salva em Downloads/Random Prints via MediaStore), `shareFile`, `shareWhatsApp` (com `jid` e app `com.whatsapp`/`com.whatsapp.w4b`), `listWhatsApp`, `exitApp`. MainActivity registra o plugin e manda o botão Voltar como evento JS `rpback`. |
 | `native/file_paths.xml`, `native/res/drawable-*/ic_stat_rp.png` | FileProvider e ícone das notificações. |
 | `scripts/prepare-www.sh` | Copia bibliotecas e fontes de `node_modules` para `www/vendor`. |
 | `scripts/patch-android.sh` | Ajusta o projeto Android gerado: copia os .java, permissões (WRITE_EXTERNAL_STORAGE maxSdk 28, POST_NOTIFICATIONS), `<queries>` do WhatsApp, cores, versionCode/versionName, keystore de debug fixa (`keystore/debug.keystore`, para atualizar sem perder dados). |
 | `assets/` | Ícone e splash (gerados com `@capacitor/assets`, fundo #24433F). |
-| `.github/workflows/build-apk.yml` | **Build do APK na nuvem**: npm install → prepare-www → `cap add android` → assets → patch → `cap sync` → `gradlew assembleDebug` → release `v<VERSION>.<run>` com `RandomPrints-<VERSION>.apk`. |
+| `.github/workflows/build-apk.yml` | **Build do APK na nuvem**: npm install → prepare-www → `cap add android` → assets → patch → `cap sync` → `gradlew assembleDebug` → release `v1.<run>` com `RandomPrints.apk`. |
 | `.github/workflows/build-financas.yml` | Outro app do Lucas (finanças). **Não mexer.** |
-| `web/index.html` | Cópia de referência da versão web (página publicada no Claude, salva no banco do Claude). Mesmo JS/CSS do `www/index.html`, muda só o `<head>`. Não é usada no APK. |
-| `tests/` | `mockfb.js` (Firebase falso em memória/localStorage) e `sync.test.js` (teste com Playwright de dois "aparelhos"). |
 
-Stack: Capacitor 6.1.2, `@capacitor/local-notifications`, html2canvas 1.4.1, jsPDF 2.5.1, Firebase 10.14.1 (compat), fontes Plus Jakarta Sans, Pixelify Sans, Press Start 2P (@fontsource).
+Stack: Capacitor 6.1.2, `@capacitor/local-notifications`, html2canvas 1.4.1, jsPDF 2.5.1, fontes Plus Jakarta Sans, Pixelify Sans, Press Start 2P (@fontsource).
 
 ## Como gerar e entregar o APK
 
 O build roda no GitHub Actions a cada push na `main` (o ambiente local pode não ter Android SDK). Depois do push:
 1. Acompanhe o workflow "Gerar APK" até terminar (`gh run watch` ou API).
-2. Baixe `RandomPrints-<VERSION>.apk` da release criada e entregue ao Lucas.
-3. Atualizações do 2.0 instalam por cima sem perder dados (mesma assinatura e mesmo appId).
+2. Baixe `RandomPrints.apk` da release criada e entregue ao Lucas.
+3. Atualizações instalam por cima sem perder dados (mesma assinatura e mesmo appId).
 
 ## Funcionalidades (todas já existem — preserve)
 
@@ -62,7 +59,7 @@ O build roda no GitHub Actions a cada push na `main` (o ambiente local pode não
 - Período escolhido, faturamento, por produto, por técnica/material, melhores clientes, **por vendedor**, gráfico. "Balanço do período": faturamento − custos dos pedidos = lucro bruto − **despesas fixas do mês** (Claude, DAS do MEI, Canva… cadastradas em Ajustes, não afetam orçamentos) = lucro líquido. Exporta PDF e planilha CSV.
 
 **Ajustes** (seções que abrem/fecham; o app lembra quais ficaram abertas)
-- Sincronizar aparelhos, Vendedores (lista pré-cadastrada, "quem usa este aparelho", cadastrar vendedor direto no orçamento), Clientes (cadastro automático a partir dos orçamentos, edição, exclusão), Sua empresa (dados e logo do documento), Aparência, Produtos e técnicas (produto = nome + descrição + categoria de insumos; produto criado em "+ Outro" vira atalho salvo), Estampa (materiais por metro/folha, faixas, frete), Impressão 3D, Insumos por peça, Despesas fixas do mês, WhatsApp, Notificações, Backup (exportar/importar JSON), Lixeira.
+- Vendedores (lista pré-cadastrada, "quem usa este aparelho", cadastrar vendedor direto no orçamento), Clientes (cadastro automático a partir dos orçamentos, edição, exclusão), Sua empresa (dados e logo do documento), Aparência, Produtos e técnicas (produto = nome + descrição + categoria de insumos; produto criado em "+ Outro" vira atalho salvo), Estampa (materiais por metro/folha, faixas, frete), Impressão 3D, Insumos por peça, Despesas fixas do mês, WhatsApp, Notificações, Backup (exportar/importar JSON), Lixeira.
 
 **Clientes no orçamento**: sugestões aparecem como botões pequenos **abaixo** do campo nome, só após 2 letras, no máximo 3, nunca cobrindo a digitação; tocar preenche nome, telefone e empresa. No telefone não abre lista (só completa o nome se o número já for conhecido).
 
@@ -73,21 +70,15 @@ O build roda no GitHub Actions a cada push na `main` (o ambiente local pode não
 - Legibilidade é prioridade do Lucas: textos grandes, contraste alto, pouco texto em MAIÚSCULAS, espaço entre blocos, layout calmo. **Botões de excluir/remover/apagar sempre em vermelho.** Nada pode estourar a largura da tela (teste em 360px).
 - Cores como tokens CSS em `:root`, com variantes escuras.
 
-## Armazenamento e sincronização
+## Armazenamento
 
-Uma camada `repo` (função `initRepo`) com a mesma interface em todos os modos (`put`, `del`, `putCompany`, `putTrash`, `delTrash` + `onSnapshot` das coleções `quotes`, `orders`, `trash` e do doc `settings/company`):
-1. **Página no Claude** (`window.claude.use("db")`): banco do Claude. Só na versão web.
-2. **Firebase** (`cloudConnect()`): se houver configuração salva (`localStorage rp_cloud_cfg`) e o usuário entrar com e-mail/senha. Firestore compat com `ignoreUndefinedProperties`, `experimentalAutoDetectLongPolling` e persistência offline. Imagens dos mockups ficam na coleção `assets` como data URL reduzida (< ~850 KB). Coleção `members` (id = e-mail em minúsculas) define quem tem acesso; só o **dono** (e-mail fixado nas regras) libera/remove. A tela "Sincronizar aparelhos" gera as regras com o e-mail do dono, aceita o `firebaseConfig` colado ou um código `RP1:…` (config em base64) que o dono manda ao vendedor, lista a equipe e tem "Enviar dados deste celular para a nuvem" (migra dados locais sem duplicar).
-3. **Local** (padrão do APK): `localStorage` (chave `rp_gestao_v1`) + imagens no IndexedDB `rp_assets`.
-
-Regras do Firestore (com o e-mail do dono): leitura/escrita em quotes, orders, trash, assets, settings para dono ou e-mail presente em `members`; `members` só o dono escreve.
-
-**Pendente**: o Lucas ainda vai criar o projeto Firebase real (Authentication e-mail/senha, Firestore em southamerica-east1, modo produção, colar as regras, registrar app Web, colar o firebaseConfig no app). A sincronização foi testada só com o Firebase simulado (`tests/mockfb.js`); quando ele conectar o real, verificar login, regras, envio dos dados antigos e mockups.
+Uma camada `repo` (função `initRepo`) com a mesma interface nos dois modos (`put`, `del`, `putCompany`, `putTrash`, `delTrash` + `onSnapshot` das coleções `quotes`, `orders`, `trash` e do doc `settings/company`):
+1. **Página no Claude** (`window.claude.use("db")`): só na versão web publicada no Claude.
+2. **Local** (APK): `localStorage` (chave `rp_gestao_v1`) + imagens dos mockups no IndexedDB `rp_assets`. Backup: Ajustes → Exportar/Importar backup (JSON).
 
 ## Como trabalhar neste projeto
 
 - Mudanças vão em `www/index.html`. Siga os padrões existentes (funções `render*`, `$()`, `esc()` para todo texto vindo de dados, `brl()` para dinheiro, `num()`, `ls.get/set`, `toast()`, `persist()`); não introduza frameworks nem build de JS.
-- Se a mudança também valer para a versão web, aplique o mesmo trecho em `web/index.html` (só o `<head>` difere).
-- Teste antes de entregar: abra `www/index.html` no Playwright (Chromium) em 390×844 e 360px, modo claro e escuro, alguns temas (Vidro, Pixel, Preto e laranja), e confira: sem erros no console, nada passando da largura (`document.documentElement.scrollWidth`), fluxo mexido funcionando. Para sincronização use `tests/sync.test.js`.
-- Commits pequenos e descritivos em português; push na `main` gera o APK.
+- Teste antes de entregar: abra `www/index.html` no Playwright (Chromium) em 390×844 e 360px, modo claro e escuro, alguns temas (Vidro, Pixel, Preto e laranja), e confira: sem erros no console, nada passando da largura (`document.documentElement.scrollWidth`), fluxo mexido funcionando.
+- Commits pequenos e descritivos em português; push na `main` gera o APK estável.
 - Ao responder ao Lucas: diga o que mudou e como usar, em poucas frases simples, e entregue o APK.

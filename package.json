@@ -11,8 +11,7 @@
     "jspdf": "2.5.1",
     "@capacitor/local-notifications": "^6.0.0",
     "@fontsource/pixelify-sans": "^5.0.0",
-    "@fontsource/press-start-2p": "^5.0.0",
-    "firebase": "10.14.1"
+    "@fontsource/press-start-2p": "^5.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",

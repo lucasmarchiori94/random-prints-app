@@ -574,10 +574,10 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 :root[data-text="xg"] .bar .acts{flex:1 1 100%}
 :root[data-text="xg"] .bar .acts .btn{flex:1}
 /* botões de excluir / remover / apagar: sempre em vermelho */
-:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel],[data-mdel2]),#logoClear,.btn.danger:not(.solid){
+:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel]),#logoClear,.btn.danger:not(.solid){
   color:var(--st-red)!important;background:color-mix(in srgb,var(--st-red) 9%,var(--surface))!important;border:1px solid color-mix(in srgb,var(--st-red) 35%,transparent)!important;font-weight:700}
-.icon-btn:is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel],[data-mdel2]){padding:7px 11px;border-radius:9px;font-size:14px}
-:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel],[data-mdel2]):hover,#logoClear:hover,.btn.danger:not(.solid):hover{background:color-mix(in srgb,var(--st-red) 16%,var(--surface))!important}
+.icon-btn:is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel]){padding:7px 11px;border-radius:9px;font-size:14px}
+:is(.icon-btn,.btn,.x):is([data-del],[data-xdel],[data-ccdel],[data-cdel],[data-fdel],[data-mdel],[data-pdel],[data-sdel],[data-tkdel],[data-tdel],[data-pdelsz],[data-scdel]):hover,#logoClear:hover,.btn.danger:not(.solid):hover{background:color-mix(in srgb,var(--st-red) 16%,var(--surface))!important}
 .mock .ph .x[data-mdel]{background:var(--st-red)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 
 .bal{display:flex;flex-direction:column;background:var(--field);border-radius:12px;padding:6px 14px;font-variant-numeric:tabular-nums}
@@ -614,13 +614,6 @@ input::placeholder,textarea::placeholder{color:color-mix(in srgb,var(--muted) 80
 .ac-i small{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .ac-i:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 [data-palette="pixel"] .ac-i{border-radius:0;border:2px solid var(--line)}
-.gate{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 32px}
-.gate[hidden]{display:none}
-.gate-card{width:100%;max-width:420px;background:var(--glass-solid,var(--surface));background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow);margin-top:6vh}
-[data-palette="vidro"] .gate-card{background:var(--glass-solid)}
-.gate-h{display:flex;align-items:center;gap:12px}.gate-h svg{width:40px;height:40px;color:var(--accent);flex:none}
-.gate-h b{display:block;font-size:19px;font-family:var(--display)}.gate-h small{color:var(--muted)}
-.cg-msg{margin:0;font-weight:700;color:var(--st-red);min-height:1em}
 .btn.danger.solid,.icon-btn.armed{background:var(--st-red)!important;border-color:var(--st-red)!important;color:#fff!important}
 /* ===== leitura tranquila: mais respiro, menos peso visual, menos maiúsculas (vale para todos os temas) ===== */
 body{line-height:1.55}
@@ -688,29 +681,7 @@ section.card.fold > .card-h h2{min-width:0}
 
 <main>
 <div class="wrap">
-  <div class="gate" id="cloudGate" hidden>
-  <div class="gate-card">
-    <div class="gate-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5"/></svg><div><b>Random Prints</b><small>Orçamentos e pedidos sincronizados</small></div></div>
-    <div id="cgLogin" style="display:flex;flex-direction:column;gap:12px">
-      <p style="margin:0">Entre com seu e-mail para ver os mesmos orçamentos e pedidos em todos os aparelhos.</p>
-      <label class="f"><span>E-mail</span><input id="cgEmail" type="email" inputmode="email" autocomplete="email" placeholder="seuemail@gmail.com"></label>
-      <label class="f"><span>Senha</span><input id="cgPass" type="password" autocomplete="current-password" placeholder="mínimo 6 caracteres"></label>
-      <button type="button" class="btn primary" id="cgEnter">Entrar</button>
-      <button type="button" class="btn" id="cgCreate">Criar conta (primeira vez)</button>
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><button type="button" class="linkbtn" id="cgReset">Esqueci a senha</button><button type="button" class="linkbtn" id="cgSkip" style="color:var(--muted)">Usar sem sincronizar</button></div>
-    </div>
-    <div id="cgDenied" hidden style="display:flex;flex-direction:column;gap:12px">
-      <p style="margin:0">A conta <b id="cgDeniedMail"></b> ainda não tem acesso aos dados da empresa.</p>
-      <p style="margin:0;color:var(--muted);font-size:14px">Peça para o dono abrir Ajustes → Sincronizar aparelhos e tocar em “Liberar” com este e-mail. Se você é o dono, confira se colou as regras de segurança no Firebase com o seu e-mail.</p>
-      <small id="cgMsg2" style="color:var(--st-amber);font-weight:700"></small>
-      <button type="button" class="btn primary" id="cgRetry">Tentar de novo</button>
-      <button type="button" class="btn" id="cgLogout">Entrar com outra conta</button>
-      <button type="button" class="linkbtn" id="cgSkip2" style="color:var(--muted)">Usar sem sincronizar</button>
-    </div>
-    <p id="cgMsg" class="cg-msg"></p>
-  </div>
-</div>
-<div class="loading" id="loading">Carregando seus orçamentos…</div>
+  <div class="loading" id="loading">Carregando seus orçamentos…</div>
 
   <!-- LISTA -->
   <div id="listView" hidden style="display:flex;flex-direction:column;gap:14px">
@@ -760,35 +731,6 @@ section.card.fold > .card-h h2{min-width:0}
         <label class="f"><span>Instagram (rodapé)</span><input id="co_insta" data-co="insta"></label>
         <label class="f"><span>E-mail (rodapé)</span><input id="co_email" data-co="email" inputmode="email"></label>
         <label class="f full"><span>Chave Pix</span><input id="co_pix" data-co="pix"></label>
-      </div>
-    </section>
-    <section class="card" id="syncCard" hidden>
-      <div class="card-h"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5M12 11v5"/></svg></span>Sincronizar aparelhos</h2><small id="syncState"></small></div>
-      <div id="syncSetup" style="display:flex;flex-direction:column;gap:12px">
-        <p style="margin:0;color:var(--muted);font-size:14px">Use o app em vários celulares com os mesmos orçamentos e pedidos: o que um muda aparece no outro na hora. Os dados ficam no Firebase (Google), na sua conta, no plano gratuito. Siga o passo a passo que o Claude te mandou.</p>
-        <label class="f"><span>Seu e-mail (o dono)</span><input id="syncOwnerMail" type="email" inputmode="email" placeholder="seuemail@gmail.com" autocomplete="email"></label>
-        <label class="f"><span>Regras de segurança (copie e cole no Firebase)</span><textarea id="syncRules0" readonly rows="5" style="font-family:ui-monospace,monospace;font-size:12px"></textarea></label>
-        <button type="button" class="btn" id="syncCopyRules0">Copiar regras</button>
-        <label class="f"><span>Configuração do Firebase ou código de conexão</span><textarea id="syncCfgIn" rows="5" placeholder="Cole aqui o bloco firebaseConfig = { apiKey: ... } ou o código RP1:... que o dono mandou" style="font-family:ui-monospace,monospace;font-size:12.5px"></textarea></label>
-        <button type="button" class="btn primary" id="syncConnect">Conectar</button>
-      </div>
-      <div id="syncOff" hidden style="display:flex;flex-direction:column;gap:10px">
-        <p style="margin:0;color:var(--muted);font-size:14px">A sincronização está configurada, mas desligada neste aparelho. Os dados abaixo estão só neste celular.</p>
-        <div class="btn-row"><button type="button" class="btn primary" id="syncTurnOn">Ligar e entrar</button><button type="button" class="btn danger" id="syncForget" data-pdelsz>Apagar configuração</button></div>
-      </div>
-      <div id="syncOn" hidden style="display:flex;flex-direction:column;gap:12px">
-        <p style="margin:0;font-size:14.5px">Conectado como <b id="syncUser"></b><br><small style="color:var(--muted)">Projeto: <span id="syncProject"></span>. Tudo que você muda aqui aparece nos outros aparelhos na hora; sem internet, o app guarda e envia quando a conexão voltar.</small></p>
-        <div class="btn-row"><button type="button" class="btn primary" id="syncShare">Copiar código para vendedor</button><button type="button" class="btn" id="syncLogout">Sair desta conta</button></div>
-        <div class="sublbl" style="margin:0">Quem tem acesso (além do dono)</div>
-        <div class="costs" id="syncMembers"></div>
-        <div style="display:flex;gap:8px"><input id="syncMemberIn" type="email" inputmode="email" placeholder="email.do.vendedor@gmail.com" aria-label="E-mail para liberar" style="flex:1;min-width:0"><button type="button" class="btn" id="syncAddMember">Liberar</button></div>
-        <div id="syncMigrateBox" hidden style="display:flex;flex-direction:column;gap:8px;background:var(--accent-soft);border-radius:12px;padding:12px">
-          <b>Dados antigos deste celular</b><small id="syncMigrateInfo" style="color:var(--muted)"></small>
-          <button type="button" class="btn" id="syncMigrate">Enviar dados deste celular para a nuvem</button>
-        </div>
-        <details><summary style="cursor:pointer;color:var(--muted);font-weight:600">Regras de segurança do Firebase</summary>
-          <textarea id="syncRules" readonly rows="6" style="margin-top:8px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
-          <button type="button" class="btn" id="syncCopyRules" style="margin-top:8px">Copiar regras</button></details>
       </div>
     </section>
     <section class="card" id="sellerCard">
@@ -1048,9 +990,6 @@ section.card.fold > .card-h h2{min-width:0}
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="vendor/firebase-app-compat.js"></script>
-<script src="vendor/firebase-auth-compat.js"></script>
-<script src="vendor/firebase-firestore-compat.js"></script>
 <script src="vendor/html2canvas.min.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script>
@@ -1193,7 +1132,6 @@ function exampleQuote(){
 async function initRepo(){
   let db=null;
   try{ db = window.claude?.use ? await window.claude.use("db") : null; }catch(e){ db=null; }
-  if(!db){ try{ db = await cloudConnect(); }catch(e){ db=null; } }
   if(db){
     repo = {mode:"db",
       put:(k,r)=> db.collection(NAMES[k].col).doc(r.id).set(r),
@@ -1297,9 +1235,9 @@ function render(){
   $("#barList").hidden = !(ui.view==="list" && ui.tab==="quote");
   document.querySelectorAll(".tab").forEach(b=> b.setAttribute("aria-selected", String(b.dataset.tab===ui.tab)));
   $("#topTitle").textContent = ({quote:"Orçamentos",order:"Pedidos",report:"Relatórios",company:"Ajustes"})[ui.tab];
-  $("#saveState").textContent = CLOUD.on ? "Sincronizado" : repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
+  $("#saveState").textContent = repo.mode==="db" ? "Salvo na sua conta" : "Salvo neste aparelho";
   renderCounts(); renderBrand();
-  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderSync(); renderSellers(); renderClients(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
+  if(ui.view==="list"){ if(ui.tab==="company"){ renderCompany(); renderSellers(); renderClients(); renderAppearance(); renderCatalog(); renderPrintCfg(); renderP3dCfg(); renderCostCenter(); renderTrash(); renderWppCard(); renderNotifCard(); } else if(ui.tab==="report") renderReport(); else renderList(); }
   else renderEditor();
 }
 document.querySelectorAll(".tab").forEach(b=> b.addEventListener("click",()=>{ ui.tab=b.dataset.tab; ui.filter="all"; ui.payf="all"; ui.search=""; $("#search").value=""; render(); window.scrollTo({top:0}); }));
@@ -1444,7 +1382,7 @@ function renderCompany(){
   coEdit = company(); coEdit.costs = clone(coEdit.costs||{}); coEdit.catalog = clone(catalog()); coEdit.prints = clone(printCfg()); coEdit.sellers = clone(sellerArr(company())); coEdit.clients = clone(cliStore().list); coEdit.clientsHidden = clone(cliStore().hidden); coEdit.p3d = Object.assign({}, P3D_DEF, clone(company().p3d||{})); coEdit.p3d.fils = clone(filList(coEdit.p3d));
   document.querySelectorAll("[data-co]").forEach(el=> el.value = coEdit[el.dataset.co]||"");
   $("#logoPrev").innerHTML = coEdit.logo ? `<img alt="Logo" src="${coEdit.logo}">` : "sem logo";
-  $("#storeNote").textContent = CLOUD.on ? "Orçamentos, pedidos e ajustes ficam na nuvem da empresa e aparecem na hora em todos os aparelhos conectados." : repo.mode==="db"
+  $("#storeNote").textContent = repo.mode==="db"
     ? "Orçamentos, pedidos e dados da empresa ficam salvos na sua conta e aparecem em qualquer aparelho em que você abrir esta página."
     : (NATIVE ? "Os dados ficam salvos neste celular. Faça um backup de vez em quando (Exportar backup) e guarde no Drive ou no WhatsApp." : "Nesta visualização os dados ficam salvos só neste aparelho e navegador.");
 }
@@ -1644,7 +1582,7 @@ function updateItemMeta(){
 
 /* mockups */
 const MAX_MOCKS=6;
-const mockSrc = m=> m.assetId ? (localAssetUrl(m.assetId) || CA.urls.get(m.assetId) || (CLOUD.on ? cloudAssetUrl(m.assetId) : (NATIVE ? "" : "/_blob/"+m.assetId))) : (m.src||"");
+const mockSrc = m=> m.assetId ? (localAssetUrl(m.assetId) || (NATIVE ? "" : "/_blob/"+m.assetId)) : (m.src||"");
 function renderMockups(){
   const list=cur.mockups||[];
   $("#mocks").innerHTML = list.map((m,i)=>`
@@ -1675,10 +1613,9 @@ async function addMockFiles(files){
     rec.mockups.push(m); if(cur===rec) renderMockups();
     try{
       let up=null;
-      const api = CLOUD.on ? cloudAssets : assetsApi;
-      if(api){
+      if(assetsApi){
         const {blob}=await toBlob(img,1800,{q:.88});
-        try{ const r=await api.upload(blob,{type:"image/jpeg"}); up=r&&r.id; }catch(err){ const c=err&&err.code; if(c==="quota_or_state"||c==="rate_limited") throw err; console.warn("upload falhou, salvando no próprio orçamento", c||err); }
+        try{ const r=await assetsApi.upload(blob,{type:"image/jpeg"}); up=r&&r.id; }catch(err){ const c=err&&err.code; if(c==="quota_or_state"||c==="rate_limited") throw err; console.warn("upload falhou, salvando no próprio orçamento", c||err); }
       }
       if(up){ m.assetId=up; }
       else {
@@ -2634,152 +2571,6 @@ function initFolds(){
 }
 function openFold(sec){ if(sec && sec.classList.contains("fold")) setFold(sec,true); }
 initFolds();
-
-/* ================= Sincronização entre aparelhos (Firebase) ================= */
-const CLOUD={on:false, user:null, fs:null, auth:null, members:[]};
-const FB_KEYS=["apiKey","authDomain","projectId","storageBucket","messagingSenderId","appId","measurementId"];
-function cloudCfg(){ const c=ls.get("rp_cloud_cfg"); return c&&c.apiKey&&c.projectId ? c : null; }
-function cloudAvailable(){ return !!window.firebase && !(window.claude && window.claude.use && !NATIVE && repo && repo.mode==="db" && !CLOUD.on); }
-function parseFbConfig(text){
-  text=String(text||"").trim(); if(!text) return null;
-  const m0=text.match(/RP1:([A-Za-z0-9+/=_-]+)/);
-  if(m0){ try{ const o=JSON.parse(decodeURIComponent(escape(atob(m0[1].replace(/-/g,"+").replace(/_/g,"/"))))); if(o.apiKey&&o.projectId) return o; }catch(e){} }
-  const o={}; let m; const re=/["']?(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId|measurementId)["']?\s*:\s*["']([^"']+)["']/g;
-  while((m=re.exec(text))) o[m[1]]=m[2];
-  return o.apiKey&&o.projectId ? o : null;
-}
-function shareCode(cfg){ const c={}; FB_KEYS.forEach(k=>{ if(cfg[k]) c[k]=cfg[k]; }); return "RP1:"+btoa(unescape(encodeURIComponent(JSON.stringify(c)))); }
-function cloudRules(email){ const e=String(email||"SEU_EMAIL_AQUI").trim().toLowerCase().replace(/'/g,"");
-  return `rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function dono() { return request.auth != null && request.auth.token.email.lower() == '${e}'; }
-    function equipe() { return request.auth != null && (dono() || exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower()))); }
-    match /members/{email} { allow read: if equipe(); allow write: if dono(); }
-    match /quotes/{id} { allow read, write: if equipe(); }
-    match /orders/{id} { allow read, write: if equipe(); }
-    match /trash/{id} { allow read, write: if equipe(); }
-    match /assets/{id} { allow read, write: if equipe(); }
-    match /settings/{id} { allow read, write: if equipe(); }
-  }
-}`; }
-const AUTH_ERR={"auth/invalid-credential":"E-mail ou senha incorretos.","auth/wrong-password":"E-mail ou senha incorretos.","auth/user-not-found":"Não existe conta com esse e-mail. Toque em “Criar conta”.","auth/invalid-email":"Esse e-mail não parece válido.","auth/email-already-in-use":"Já existe uma conta com esse e-mail. Toque em “Entrar”.","auth/weak-password":"A senha precisa ter pelo menos 6 caracteres.","auth/network-request-failed":"Sem internet. Verifique a conexão e tente de novo.","auth/too-many-requests":"Muitas tentativas. Espere alguns minutos e tente de novo.","auth/operation-not-allowed":"O login por e-mail ainda não foi ativado no Firebase (passo 3 do guia)."};
-const authMsg=e=> AUTH_ERR[e&&e.code] || ("Não foi possível entrar ("+((e&&e.code)||"erro")+").");
-/* tela de login: devolve o usuário, ou null se a pessoa escolher usar sem sincronizar */
-function gateShow(mode, user){
-  const g=$("#cloudGate"); g.hidden=false; $("#loading").hidden=true;
-  $("#cgLogin").hidden = mode!=="login"; $("#cgDenied").hidden = mode!=="denied";
-  if(mode==="denied"){ $("#cgDeniedMail").textContent=user&&user.email||""; }
-  $("#cgMsg").textContent="";
-  return new Promise(res=>{ CLOUD._gateRes=res; });
-}
-function gateDone(v){ $("#cloudGate").hidden=true; const r=CLOUD._gateRes; CLOUD._gateRes=null; if(r) r(v); }
-async function gateAuth(kind){
-  const em=$("#cgEmail").value.trim(), pw=$("#cgPass").value, msg=$("#cgMsg");
-  if(!em){ msg.textContent="Digite seu e-mail."; return; }
-  if(kind!=="reset" && !pw){ msg.textContent="Digite a senha."; return; }
-  msg.textContent= kind==="reset" ? "Enviando…" : "Entrando…";
-  try{
-    if(kind==="reset"){ await CLOUD.auth.sendPasswordResetEmail(em); msg.textContent="Enviamos um e-mail para criar uma nova senha."; return; }
-    const cr = kind==="create" ? await CLOUD.auth.createUserWithEmailAndPassword(em,pw) : await CLOUD.auth.signInWithEmailAndPassword(em,pw);
-    gateDone({user:cr.user});
-  }catch(e){ msg.textContent=authMsg(e); }
-}
-async function cloudCheckAccess(){
-  try{ await CLOUD.fs.doc("settings/company").get(); return "ok"; }
-  catch(e){ return e&&e.code==="permission-denied" ? "denied" : "ok"; }
-}
-async function cloudConnect(){
-  const cfg=cloudCfg(); if(!cfg || !window.firebase || ls.get("rp_cloud_off")) return null;
-  try{ if(!firebase.apps.length) firebase.initializeApp(cfg); CLOUD.auth=firebase.auth(); CLOUD.fs=firebase.firestore(); }
-  catch(e){ toast("Configuração do Firebase inválida. Confira em Ajustes → Sincronizar aparelhos."); return null; }
-  try{ CLOUD.fs.settings({ignoreUndefinedProperties:true, experimentalAutoDetectLongPolling:true, merge:true}); }catch(e){}
-  try{ await CLOUD.fs.enablePersistence({synchronizeTabs:true}); }catch(e){}
-  let user=await new Promise(r=>{ const un=CLOUD.auth.onAuthStateChanged(u=>{ un(); r(u); }); });
-  for(;;){
-    if(!user){ const g=await gateShow("login"); if(!g) return null; user=g.user; }
-    const acc=await cloudCheckAccess();
-    if(acc==="ok") break;
-    const g=await gateShow("denied", user);
-    if(g===null) return null;
-    if(g==="logout"){ try{ await CLOUD.auth.signOut(); }catch(e){} user=null; }
-  }
-  CLOUD.on=true; CLOUD.user=user;
-  CLOUD.fs.collection("members").onSnapshot(s=>{ CLOUD.members=s.docs.map(d=>d.id).sort(); if(booted) renderSync(); }, ()=>{});
-  return CLOUD.fs;
-}
-$("#cgEnter").addEventListener("click",()=>gateAuth("login"));
-$("#cgCreate").addEventListener("click",()=>gateAuth("create"));
-$("#cgReset").addEventListener("click",()=>gateAuth("reset"));
-$("#cgPass").addEventListener("keydown",e=>{ if(e.key==="Enter") gateAuth("login"); });
-$("#cgSkip").addEventListener("click",()=>{ ls.set("rp_cloud_off",true); gateDone(null); });
-$("#cgSkip2").addEventListener("click",()=>{ ls.set("rp_cloud_off",true); gateDone(null); });
-$("#cgRetry").addEventListener("click",async()=>{ $("#cgMsg2").textContent="Verificando…"; const a=await cloudCheckAccess(); if(a==="ok") gateDone("retry"); else $("#cgMsg2").textContent="Ainda sem acesso. Confirme com o dono se ele adicionou exatamente este e-mail."; });
-$("#cgLogout").addEventListener("click",()=>gateDone("logout"));
-
-/* imagens dos mockups na nuvem (guardadas reduzidas no próprio banco) */
-const CA={urls:new Map(), pending:new Set()};
-async function smallDataUrl(blob){ const img=await loadImage(blob); try{ let {dataUrl}=await toBlob(img,1400,{q:.8,data:true}); if(dataUrl.length>850000) ({dataUrl}=await toBlob(img,1000,{q:.7,data:true})); if(dataUrl.length>850000) ({dataUrl}=await toBlob(img,800,{q:.6,data:true})); return dataUrl; } finally { try{ URL.revokeObjectURL(img.src); }catch(e){} } }
-const cloudAssets={ async upload(blob){ const id=uid().replace(/-/g,""); const d=await smallDataUrl(blob); await CLOUD.fs.collection("assets").doc(id).set({data:d, t:Date.now()}); CA.urls.set(id,d); try{ await laPut(id, blob); }catch(e){} return {id, url:d}; } };
-function cloudAssetUrl(id){
-  if(CA.urls.has(id)) return CA.urls.get(id);
-  if(CLOUD.on && !CA.pending.has(id)){ CA.pending.add(id);
-    CLOUD.fs.collection("assets").doc(id).get().then(s=>{ if(s.exists){ CA.urls.set(id, s.data().data); if(ui.view==="edit"){ try{ renderMockups(); }catch(e){} try{ touchPreview(); }catch(e){} } } }).catch(()=>{}).finally(()=>CA.pending.delete(id)); }
-  return "";
-}
-function touchPreview(){ if(cur) renderDoc(); }
-
-/* Ajustes → Sincronizar aparelhos */
-function renderSync(){
-  const card=$("#syncCard"); if(!card) return;
-  const avail=!!window.firebase && !(repo && repo.mode==="db" && !CLOUD.on);
-  card.hidden=!avail; if(!avail) return;
-  const cfg=cloudCfg(), off=!!ls.get("rp_cloud_off");
-  $("#syncState").textContent = CLOUD.on ? "Ligada" : (cfg ? "Desligada" : "");
-  $("#syncSetup").hidden = !!cfg;
-  $("#syncOff").hidden = !(cfg && !CLOUD.on);
-  $("#syncOn").hidden = !CLOUD.on;
-  if(CLOUD.on){
-    $("#syncUser").textContent = CLOUD.user && CLOUD.user.email || "";
-    $("#syncProject").textContent = cfg ? cfg.projectId : "";
-    $("#syncMembers").innerHTML = CLOUD.members.length ? CLOUD.members.map(m=>`<div class="crow" style="grid-template-columns:1fr auto"><span style="overflow:hidden;text-overflow:ellipsis">${esc(m)}</span><button type="button" class="icon-btn" data-mdel2="${esc(m)}" aria-label="Remover acesso">Remover</button></div>`).join("") : `<small style="color:var(--muted)">Ninguém além do dono ainda.</small>`;
-    const st=ls.get(LOCAL_KEY); const n=st ? Object.keys(st.quotes||{}).length+Object.keys(st.orders||{}).length : 0;
-    $("#syncMigrateBox").hidden = !(n>1 || (st && st.company));
-    $("#syncMigrateInfo").textContent = st ? `Neste celular: ${Object.keys(st.quotes||{}).length} orçamento(s), ${Object.keys(st.orders||{}).length} pedido(s)${st.company?" e os dados da empresa":""}.` : "";
-    $("#syncRules").value = cloudRules(CLOUD.user && CLOUD.user.email);
-  } else {
-    $("#syncRules0").value = cloudRules($("#syncOwnerMail").value);
-  }
-}
-$("#syncOwnerMail").addEventListener("input",()=>{ $("#syncRules0").value=cloudRules($("#syncOwnerMail").value); });
-$("#syncConnect").addEventListener("click",()=>{ const c=parseFbConfig($("#syncCfgIn").value); if(!c){ toast("Não reconheci a configuração. Cole o bloco firebaseConfig inteiro ou o código RP1 que o dono enviou."); return; } ls.set("rp_cloud_cfg",c); try{ localStorage.removeItem("rp_cloud_off"); }catch(e){} toast("Configuração salva. Abrindo a tela de entrada…"); setTimeout(()=>location.reload(),700); });
-$("#syncTurnOn").addEventListener("click",()=>{ try{ localStorage.removeItem("rp_cloud_off"); }catch(e){} location.reload(); });
-$("#syncForget").addEventListener("click",()=>{ if(!confirmTap($("#syncForget"),"Toque de novo para apagar a configuração")) return; try{ localStorage.removeItem("rp_cloud_cfg"); localStorage.removeItem("rp_cloud_off"); }catch(e){} location.reload(); });
-$("#syncLogout").addEventListener("click",async()=>{ try{ await CLOUD.auth.signOut(); }catch(e){} location.reload(); });
-$("#syncShare").addEventListener("click",()=>{ const cfg=cloudCfg(); if(!cfg) return; const code=shareCode(cfg);
-  const txt=`Para usar o app da Random Prints sincronizado:\n1) Instale o app\n2) Abra Ajustes → Sincronizar aparelhos\n3) Cole este código e toque em Conectar:\n\n${code}\n\nDepois crie sua conta com o seu e-mail (o mesmo que eu liberei).`;
-  const done=()=>toast("Código copiado. Cole no WhatsApp do vendedor.");
-  try{ navigator.clipboard.writeText(txt).then(done,()=>fallbackCopy(txt,done)); }catch(e){ fallbackCopy(txt,done); } });
-$("#syncAddMember").addEventListener("click",async()=>{ const i=$("#syncMemberIn"), em=i.value.trim().toLowerCase(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ toast("Digite um e-mail válido."); return; }
-  try{ await CLOUD.fs.collection("members").doc(em).set({email:em, addedBy:CLOUD.user.email, t:Date.now()}); i.value=""; toast(`${em} liberado. Mande o código de conexão para essa pessoa.`); }
-  catch(e){ toast(e&&e.code==="permission-denied" ? "Só o dono (o e-mail das regras) pode liberar acesso." : "Não foi possível salvar. Verifique a internet."); } });
-$("#syncMembers").addEventListener("click",async e=>{ const b=e.target.closest("[data-mdel2]"); if(!b) return; if(!confirmTap(b,"Confirmar")) return;
-  try{ await CLOUD.fs.collection("members").doc(b.dataset.mdel2).delete(); }catch(err){ toast(err&&err.code==="permission-denied" ? "Só o dono pode remover acesso." : "Não foi possível remover agora."); } });
-$("#syncCopyRules").addEventListener("click",()=>{ const t=$("#syncRules").value; try{ navigator.clipboard.writeText(t).then(()=>toast("Regras copiadas."),()=>fallbackCopy(t,()=>toast("Regras copiadas."))); }catch(e){ fallbackCopy(t,()=>toast("Regras copiadas.")); } });
-$("#syncCopyRules0").addEventListener("click",()=>{ const t=$("#syncRules0").value; try{ navigator.clipboard.writeText(t).then(()=>toast("Regras copiadas."),()=>fallbackCopy(t,()=>toast("Regras copiadas."))); }catch(e){ fallbackCopy(t,()=>toast("Regras copiadas.")); } });
-function confirmTap(b, label){ if(b.dataset.armed==="1") return true; b.dataset.armed="1"; b.classList.add("armed"); const old=b.textContent; b.textContent=label; setTimeout(()=>{ b.dataset.armed=""; b.classList.remove("armed"); b.textContent=old; },3500); return false; }
-$("#syncMigrate").addEventListener("click",async()=>{ const b=$("#syncMigrate"); if(!confirmTap(b,"Toque de novo para enviar")) return;
-  const st=ls.get(LOCAL_KEY)||{}; let n=0, a=0; b.disabled=true; b.textContent="Enviando…";
-  try{
-    for(const [k,col] of [["quotes","quotes"],["orders","orders"],["trash","trash"]]){ for(const r of Object.values(st[k]||{})){ if(!r||!r.id) continue; const kind=k==="quotes"?"quote":k==="orders"?"order":null; if(kind && data[kind].has(r.id)) continue; if(!kind && data.trash.has(r.id)) continue; await CLOUD.fs.collection(col).doc(r.id).set(r); n++; } }
-    if(st.company && !data.company) await CLOUD.fs.doc("settings/company").set(st.company);
-    await loadLocalAssets();
-    for(const [id] of LA.urls){ try{ const ex=await CLOUD.fs.collection("assets").doc(id).get(); if(ex.exists) continue; const blob=await laGetBlob(id); if(!blob) continue; const d=await smallDataUrl(blob); await CLOUD.fs.collection("assets").doc(id).set({data:d,t:Date.now()}); CA.urls.set(id,d); a++; }catch(e){} }
-    toast(`Pronto: ${n} orçamento(s)/pedido(s) e ${a} imagem(ns) enviados para a nuvem.`);
-  }catch(e){ toast("Parou no meio (sem internet?). Toque de novo: o que já foi enviado não duplica."); }
-  b.disabled=false; b.textContent="Enviar dados deste celular para a nuvem";
-});
-async function laGetBlob(id){ try{ const db=await laOpen(); return await new Promise(res=>{ const tx=db.transaction("a","readonly"); const rq=tx.objectStore("a").get(id); rq.onsuccess=()=>res(rq.result||null); rq.onerror=()=>res(null); }); }catch(e){ return null; } }
 
 /* ================= Vendedores ================= */
 const DEFAULT_SELLERS=[{id:"s-lucas", name:"Lucas"}];

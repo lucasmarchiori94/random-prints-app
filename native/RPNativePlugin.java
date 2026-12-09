@@ -1,4 +1,4 @@
-package br.com.randomprints.gestao2;
+package br.com.randomprints.gestao;
 
 import android.content.ActivityNotFoundException;
 import android.content.ContentValues;

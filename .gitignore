@@ -2,6 +2,3 @@ node_modules/
 android/
 www/vendor/
 *.apk
-
-# testes
-www/_test.html
